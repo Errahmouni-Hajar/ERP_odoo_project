@@ -40,3 +40,9 @@ python scripts\demo_ai_summary.py
 python scripts\capture_screenshots.py
 python scripts\build_report_pdf.py
 ```
+
+## Livrables
+- **Rapport PDF** : `docs/Rapport_Projet_ERP_ENSIASD.pdf`
+- **Source LaTeX** : `docs/rapport_erp_ensiasd.tex`
+- **Interface Odoo locale** : `http://localhost:8069` (base `ensiasd_erp`)
+
