@@ -1,0 +1,62 @@
+{
+  "resumes": [
+    {
+      "support": "Chapitre 1 : Introduction aux systèmes ERP",
+      "module": "MOD-01",
+      "statut": "published",
+      "modele": "Extractif Local (Edmundson TF + indices)",
+      "resume": "Points clés extraits automatiquement :\n• Un ERP (Enterprise Resource Planning) est un progiciel de gestion intégré qui centralise l'ensemble des processus d'une organisation dans une base de données unique.\n• Le principe fondamental d'un ERP est l'unicité de l'information : une donnée saisie une seule fois est immédiatement disponible pour tous les modules.\n• Un ERP est organisé en modules fonctionnels : ventes, achats, stocks, comptabilité, ressources humaines, projets ou encore scolarité.\n• Odoo se distingue par son modèle open source, son coût d'acquisition réduit et la possibilité de développer des modules personnalisés en Python grâce à son ORM.\n• Un projet ERP suit plusieurs étapes : le cadrage et l'analyse des besoins, la conception de la solution, le paramétrage, le développement spécifique, la migration des données, les tests et la recette, puis le déploiement et la conduite du changement.\n• La migration des données est souvent l'étape la plus risquée.\n• La conduite du changement est indispensable au succès du projet.\n\nÀ retenir :\n• À retenir pour l'examen : un ERP repose sur une base de données unique, une architecture modulaire et des processus intégrés ; son succès dépend autant de la migration des données et de la conduite du changement que de la technique.",
+      "mots_source": 330,
+      "mots_resume": 202,
+      "taux_compression_pct": 61.2,
+      "notions_cles_attendues": 5,
+      "notions_cles_retrouvees": 5,
+      "couverture_pct": 100.0,
+      "couverture_hors_a_retenir_pct": 100.0,
+      "notions_manquantes": [],
+      "contient_a_retenir": true
+    },
+    {
+      "support": "Chapitre 2 : Prétraitement du texte et représentations vectorielles",
+      "module": "MOD-05",
+      "statut": "published",
+      "modele": "Extractif Local (Edmundson TF + indices)",
+      "resume": "Points clés extraits automatiquement :\n• Le traitement automatique du langage naturel (NLP) vise à permettre aux machines de comprendre et de produire du texte.\n• La tokenisation découpe le texte en unités appelées tokens : des mots, des sous-mots ou des caractères.\n• La normalisation regroupe plusieurs opérations : mise en minuscules, suppression de la ponctuation, suppression des mots vides et lemmatisation.\n• La représentation sac de mots compte les occurrences de chaque mot dans un document.\n• Les plongements lexicaux, comme Word2Vec ou GloVe, représentent chaque mot par un vecteur dense.\n• Les modèles Transformers, comme BERT ou GPT, produisent des représentations contextuelles grâce au mécanisme d'attention.\n• Le résumé extractif sélectionne les phrases les plus importantes du texte original, alors que le résumé abstractif génère de nouvelles phrases à l'aide d'un modèle génératif.\n\nÀ retenir :\n• À retenir pour l'examen : la qualité d'un modèle NLP dépend fortement du prétraitement ; TF-IDF reste une base solide, mais les Transformers offrent des représentations contextuelles bien plus riches.",
+      "mots_source": 292,
+      "mots_resume": 163,
+      "taux_compression_pct": 55.8,
+      "notions_cles_attendues": 6,
+      "notions_cles_retrouvees": 6,
+      "couverture_pct": 100.0,
+      "couverture_hors_a_retenir_pct": 83.3,
+      "notions_manquantes": [],
+      "contient_a_retenir": true
+    },
+    {
+      "support": "Chapitre 3 : Cryptographie symétrique et asymétrique",
+      "module": "MOD-06",
+      "statut": "summarized",
+      "modele": "Extractif Local (Edmundson TF + indices)",
+      "resume": "Points clés extraits automatiquement :\n• Elle repose sur des algorithmes publics et sur des clés secrètes, selon le principe de Kerckhoffs : la sécurité doit dépendre uniquement du secret de la clé.\n• En cryptographie symétrique, la même clé sert à chiffrer et à déchiffrer.\n• Les modes CBC et surtout GCM sont recommandés, GCM offrant en plus l'authentification des données.\n• En cryptographie asymétrique, chaque utilisateur possède une paire de clés : une clé publique diffusée librement et une clé privée gardée secrète.\n• En pratique, les protocoles comme TLS combinent les deux approches : la cryptographie asymétrique sert à échanger une clé de session, puis la cryptographie symétrique chiffre les données.\n• Les fonctions de hachage, comme SHA-256, produisent une empreinte de taille fixe.\n\nÀ retenir :\n• À retenir pour l'examen : AES pour la rapidité, RSA ou les courbes elliptiques pour l'échange de clés et la signature, SHA-256 pour l'intégrité, et le mode GCM plutôt que ECB.",
+      "mots_source": 277,
+      "mots_resume": 155,
+      "taux_compression_pct": 56.0,
+      "notions_cles_attendues": 6,
+      "notions_cles_retrouvees": 6,
+      "couverture_pct": 100.0,
+      "couverture_hors_a_retenir_pct": 50.0,
+      "notions_manquantes": [],
+      "contient_a_retenir": true
+    }
+  ],
+  "controles_droits": {
+    "supports_visibles_etudiant": [
+      "Chapitre 2 : Prétraitement du texte et représentations vectorielles",
+      "Chapitre 1 : Introduction aux systèmes ERP"
+    ],
+    "etudiant_voit_uniquement_publies": true,
+    "notes_visibles_etudiant": 3,
+    "notes_totales": 130,
+    "etudiant_peut_modifier": false
+  }
+}

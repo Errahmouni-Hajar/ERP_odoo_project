@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Course Material & AI Summary -->
+    <record id="view_ensiasd_course_material_tree" model="ir.ui.view">
+        <field name="name">ensiasd.course.material.tree</field>
+        <field name="model">ensiasd.course.material</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'published'" decoration-info="state == 'summarized'">
+                <field name="name"/>
+                <field name="module_id"/>
+                <field name="filiere_id"/>
+                <field name="professor_id"/>
+                <field name="ai_model_used"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ensiasd_course_material_form" model="ir.ui.view">
+        <field name="name">ensiasd.course.material.form</field>
+        <field name="model">ensiasd.course.material</field>
+        <field name="arch" type="xml">
+            <form string="Support de Cours &amp; Résumé IA">
+                <header>
+                    <button name="action_generate_ai_summary"
+                            string="Générer Résumé IA"
+                            type="object"
+                            class="btn-primary"
+                            groups="ensiasd_scolarite_ai.group_ensiasd_professor,ensiasd_scolarite_ai.group_ensiasd_admin"/>
+                    <button name="action_publish_summary"
+                            string="Publier aux Étudiants"
+                            type="object"
+                            class="btn-success"
+                            invisible="state != 'summarized'"
+                            groups="ensiasd_scolarite_ai.group_ensiasd_professor,ensiasd_scolarite_ai.group_ensiasd_admin"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,summarized,published"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ex: Chapitre 1 - Architecture ERP Odoo"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="module_id"/>
+                            <field name="filiere_id"/>
+                            <field name="professor_id"/>
+                        </group>
+                        <group>
+                            <field name="attachment_file" filename="attachment_filename"/>
+                            <field name="attachment_filename" invisible="1"/>
+                            <field name="ai_model_used"/>
+                            <field name="summary_generated_at"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Résumé IA (Consultable)">
+                            <field name="ai_summary" placeholder="Cliquez sur 'Générer Résumé IA' pour produire le résumé structuré..." readonly="0"/>
+                        </page>
+                        <page string="Texte brut du support" groups="ensiasd_scolarite_ai.group_ensiasd_professor,ensiasd_scolarite_ai.group_ensiasd_admin">
+                            <field name="raw_text" placeholder="Collez ici le texte du cours si vous n'importez pas de fichier PDF/TXT..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Students -->
+    <record id="view_ensiasd_student_tree" model="ir.ui.view">
+        <field name="name">ensiasd.student.tree</field>
+        <field name="model">ensiasd.student</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="cne"/>
+                <field name="name"/>
+                <field name="filiere_id"/>
+                <field name="email"/>
+                <field name="phone"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Professors -->
+    <record id="view_ensiasd_professor_tree" model="ir.ui.view">
+        <field name="name">ensiasd.professor.tree</field>
+        <field name="model">ensiasd.professor</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="module_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Grades -->
+    <record id="view_ensiasd_grade_tree" model="ir.ui.view">
+        <field name="name">ensiasd.grade.tree</field>
+        <field name="model">ensiasd.grade</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="status == 'valide'" decoration-danger="status == 'rattrapage'">
+                <field name="student_id"/>
+                <field name="filiere_id"/>
+                <field name="module_id"/>
+                <field name="note_cc"/>
+                <field name="note_examen"/>
+                <field name="note_finale"/>
+                <field name="status" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Exams -->
+    <record id="view_ensiasd_exam_tree" model="ir.ui.view">
+        <field name="name">ensiasd.exam.tree</field>
+        <field name="model">ensiasd.exam</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="exam_type" widget="badge"/>
+                <field name="module_id"/>
+                <field name="filiere_id"/>
+                <field name="exam_date"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="room"/>
+                <field name="proctor_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Schedules -->
+    <record id="view_ensiasd_schedule_tree" model="ir.ui.view">
+        <field name="name">ensiasd.schedule.tree</field>
+        <field name="model">ensiasd.schedule</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="day_of_week"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="module_id"/>
+                <field name="filiere_id"/>
+                <field name="professor_id"/>
+                <field name="room"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,14 @@
+source,row,reason
+01_etudiants.xlsx,26,Filiere manquante/invalide () pour D13103425
+01_etudiants.xlsx,36,Doublon CNE D13100685
+01_etudiants.xlsx,37,Doublon CNE D13101781
+02_professeurs.xlsx,11,Doublon ID_Prof PROF-01
+03_modules_filieres.xlsx,14,"Doublon module/filiere ('MOD-02', 'SDIA')"
+03_modules_filieres.xlsx,15,Nom ou coefficient manquant pour MOD-99
+07_notes.xlsx,4,"Note invalide ou manquante (CC=23.5, Ex=17.47)"
+07_notes.xlsx,7,"Note invalide ou manquante (CC=12.66, Ex=None)"
+07_notes.xlsx,98,CNE D13103425 absent/rejeté
+07_notes.xlsx,99,CNE D13103425 absent/rejeté
+07_notes.xlsx,100,CNE D13103425 absent/rejeté
+07_notes.xlsx,101,CNE D13103425 absent/rejeté
+07_notes.xlsx,138,"Doublon note (D13100137, MOD-01)"

@@ -1,0 +1,13 @@
+Code_Module,Nom_Module,Code_Filiere,Nom_Filiere,Coefficient,Semestre
+MOD-01,Systèmes ERP & Progiciels de Gestion,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",4,S3
+MOD-02,Machine Learning Avancé,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",5,S3
+MOD-03,Big Data & Architecture Distribuée,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",4,S3
+MOD-04,Deep Learning & Vision par Ordinateur,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",4,S4
+MOD-05,Traitement Automatique du Langage (NLP),SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",3,S4
+MOD-06,Cryptographie Appliquée,SICS,Sécurité IT et Confiance Numérique,5,S3
+MOD-07,Sécurité des Réseaux & Pare-feux,SICS,Sécurité IT et Confiance Numérique,4,S3
+MOD-08,Audit & Pentesting,SICS,Sécurité IT et Confiance Numérique,4,S4
+MOD-09,"Gouvernance, Risque et Conformité (GRC)",SICS,Sécurité IT et Confiance Numérique,3,S4
+MOD-10,Cloud Security & DevSecOps,SICS,Sécurité IT et Confiance Numérique,4,S4
+MOD-11,Bases de Données Avancées & NoSQL,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",3,S3
+MOD-11,Bases de Données Avancées & NoSQL,SICS,Sécurité IT et Confiance Numérique,3,S3

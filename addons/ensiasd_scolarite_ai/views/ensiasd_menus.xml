@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ensiasd_materials" model="ir.actions.act_window">
+        <field name="name">Supports &amp; Résumés IA</field>
+        <field name="res_model">ensiasd.course.material</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ensiasd_students" model="ir.actions.act_window">
+        <field name="name">Étudiants</field>
+        <field name="res_model">ensiasd.student</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ensiasd_professors" model="ir.actions.act_window">
+        <field name="name">Professeurs</field>
+        <field name="res_model">ensiasd.professor</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ensiasd_modules" model="ir.actions.act_window">
+        <field name="name">Modules</field>
+        <field name="res_model">ensiasd.module</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ensiasd_filieres" model="ir.actions.act_window">
+        <field name="name">Filières</field>
+        <field name="res_model">ensiasd.filiere</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ensiasd_schedules" model="ir.actions.act_window">
+        <field name="name">Emplois du temps</field>
+        <field name="res_model">ensiasd.schedule</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ensiasd_exams" model="ir.actions.act_window">
+        <field name="name">Contrôles &amp; Examens</field>
+        <field name="res_model">ensiasd.exam</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ensiasd_grades" model="ir.actions.act_window">
+        <field name="name">Notes</field>
+        <field name="res_model">ensiasd.grade</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_ensiasd_root" name="ENSIASD Scolarité" sequence="10"/>
+
+    <menuitem id="menu_ensiasd_ai" name="Résumés IA" parent="menu_ensiasd_root" action="action_ensiasd_materials" sequence="10"/>
+    <menuitem id="menu_ensiasd_pedagogy" name="Pédagogie" parent="menu_ensiasd_root" sequence="20"/>
+    <menuitem id="menu_ensiasd_students" name="Étudiants" parent="menu_ensiasd_pedagogy" action="action_ensiasd_students" sequence="10"/>
+    <menuitem id="menu_ensiasd_professors" name="Professeurs" parent="menu_ensiasd_pedagogy" action="action_ensiasd_professors" sequence="20"/>
+    <menuitem id="menu_ensiasd_modules" name="Modules" parent="menu_ensiasd_pedagogy" action="action_ensiasd_modules" sequence="30"/>
+    <menuitem id="menu_ensiasd_filieres" name="Filières" parent="menu_ensiasd_pedagogy" action="action_ensiasd_filieres" sequence="40"/>
+
+    <menuitem id="menu_ensiasd_planning" name="Planning &amp; Notes" parent="menu_ensiasd_root" sequence="30"/>
+    <menuitem id="menu_ensiasd_schedules" name="Emplois du temps" parent="menu_ensiasd_planning" action="action_ensiasd_schedules" sequence="10"/>
+    <menuitem id="menu_ensiasd_exams" name="Contrôles &amp; Examens" parent="menu_ensiasd_planning" action="action_ensiasd_exams" sequence="20"/>
+    <menuitem id="menu_ensiasd_grades" name="Notes" parent="menu_ensiasd_planning" action="action_ensiasd_grades" sequence="30"/>
+</odoo>

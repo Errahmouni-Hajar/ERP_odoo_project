@@ -1,0 +1,15 @@
+Chapitre 3 : Cryptographie symétrique et asymétrique
+
+La cryptographie protège la confidentialité, l'intégrité et l'authenticité des informations. Elle repose sur des algorithmes publics et sur des clés secrètes, selon le principe de Kerckhoffs : la sécurité doit dépendre uniquement du secret de la clé.
+
+En cryptographie symétrique, la même clé sert à chiffrer et à déchiffrer. L'algorithme AES est aujourd'hui le standard, avec des clés de 128, 192 ou 256 bits. Le chiffrement symétrique est très rapide, mais il pose le problème de l'échange sécurisé de la clé.
+
+Les modes opératoires déterminent comment un chiffrement par blocs traite un message long. Le mode ECB est à éviter car il révèle les motifs du message. Les modes CBC et surtout GCM sont recommandés, GCM offrant en plus l'authentification des données.
+
+En cryptographie asymétrique, chaque utilisateur possède une paire de clés : une clé publique diffusée librement et une clé privée gardée secrète. RSA et les courbes elliptiques sont les algorithmes les plus utilisés. Le chiffrement asymétrique résout l'échange de clés mais il est beaucoup plus lent.
+
+En pratique, les protocoles comme TLS combinent les deux approches : la cryptographie asymétrique sert à échanger une clé de session, puis la cryptographie symétrique chiffre les données.
+
+Les fonctions de hachage, comme SHA-256, produisent une empreinte de taille fixe. Elles garantissent l'intégrité des données. Associées à une clé privée, elles permettent la signature numérique, qui assure l'authenticité et la non-répudiation.
+
+À retenir pour l'examen : AES pour la rapidité, RSA ou les courbes elliptiques pour l'échange de clés et la signature, SHA-256 pour l'intégrité, et le mode GCM plutôt que ECB.

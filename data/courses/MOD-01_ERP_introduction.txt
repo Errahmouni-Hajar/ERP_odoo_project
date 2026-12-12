@@ -1,0 +1,17 @@
+Chapitre 1 : Introduction aux systèmes ERP
+
+Un ERP (Enterprise Resource Planning) est un progiciel de gestion intégré qui centralise l'ensemble des processus d'une organisation dans une base de données unique. Avant les ERP, chaque service utilisait sa propre application ou ses propres fichiers Excel, ce qui provoquait des doublons, des incohérences et une perte de temps importante.
+
+Le principe fondamental d'un ERP est l'unicité de l'information : une donnée saisie une seule fois est immédiatement disponible pour tous les modules. Par exemple, l'inscription d'un étudiant alimente à la fois la scolarité, la comptabilité et le planning des examens.
+
+Un ERP est organisé en modules fonctionnels : ventes, achats, stocks, comptabilité, ressources humaines, projets ou encore scolarité. Ces modules partagent un référentiel commun de clients, de produits et d'employés. Cette architecture modulaire permet de déployer le système progressivement.
+
+Les principaux éditeurs sont SAP, Oracle, Microsoft Dynamics et Odoo. Odoo se distingue par son modèle open source, son coût d'acquisition réduit et la possibilité de développer des modules personnalisés en Python grâce à son ORM.
+
+Un projet ERP suit plusieurs étapes : le cadrage et l'analyse des besoins, la conception de la solution, le paramétrage, le développement spécifique, la migration des données, les tests et la recette, puis le déploiement et la conduite du changement.
+
+La migration des données est souvent l'étape la plus risquée. Elle exige de nettoyer les fichiers existants, de supprimer les doublons, d'harmoniser les formats de dates et de numéros, puis de contrôler la qualité des données importées.
+
+La conduite du changement est indispensable au succès du projet. Les utilisateurs doivent être formés et accompagnés, car la résistance au changement est la première cause d'échec des projets ERP.
+
+À retenir pour l'examen : un ERP repose sur une base de données unique, une architecture modulaire et des processus intégrés ; son succès dépend autant de la migration des données et de la conduite du changement que de la technique.

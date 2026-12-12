@@ -1,0 +1,17 @@
+Chapitre 2 : Prétraitement du texte et représentations vectorielles en NLP
+
+Le traitement automatique du langage naturel (NLP) vise à permettre aux machines de comprendre et de produire du texte. Avant tout apprentissage, le texte brut doit être nettoyé et transformé en une représentation numérique exploitable par un modèle.
+
+La tokenisation découpe le texte en unités appelées tokens : des mots, des sous-mots ou des caractères. Les modèles modernes utilisent une tokenisation en sous-mots, comme BPE ou WordPiece, qui gère efficacement les mots rares et les langues morphologiquement riches.
+
+La normalisation regroupe plusieurs opérations : mise en minuscules, suppression de la ponctuation, suppression des mots vides et lemmatisation. La lemmatisation ramène chaque mot à sa forme canonique, alors que la racinisation coupe simplement les suffixes.
+
+La représentation sac de mots compte les occurrences de chaque mot dans un document. La pondération TF-IDF améliore cette approche en donnant plus de poids aux mots fréquents dans un document mais rares dans l'ensemble du corpus.
+
+Les plongements lexicaux, comme Word2Vec ou GloVe, représentent chaque mot par un vecteur dense. Deux mots ayant des contextes similaires obtiennent des vecteurs proches, ce qui capture une partie du sens.
+
+Les modèles Transformers, comme BERT ou GPT, produisent des représentations contextuelles grâce au mécanisme d'attention. Le même mot reçoit un vecteur différent selon la phrase dans laquelle il apparaît.
+
+Le résumé automatique est une application directe du NLP. Le résumé extractif sélectionne les phrases les plus importantes du texte original, alors que le résumé abstractif génère de nouvelles phrases à l'aide d'un modèle génératif.
+
+À retenir pour l'examen : la qualité d'un modèle NLP dépend fortement du prétraitement ; TF-IDF reste une base solide, mais les Transformers offrent des représentations contextuelles bien plus riches.

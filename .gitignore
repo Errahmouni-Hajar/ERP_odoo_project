@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Énoncé du projet (document de l'enseignante, non redistribué)
+Projets.pdf
+
+# Archive générée pour Overleaf (reconstruite à partir de docs/)
+docs/Rapport_LaTeX_Overleaf.zip
+
+# Fichiers temporaires LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Environnement local
+.env
+.venv/
+.claude/

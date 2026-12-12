@@ -1,0 +1,18 @@
+ID_Prof,Nom_Prof,Code_Module,Filiere,Jour,Heure_Debut,Heure_Fin,Salle
+PROF-01,El Amrani Karim,MOD-01,SDIA,Lundi,08:30,10:30,Amphi A
+PROF-01,El Amrani Karim,MOD-03,SDIA,Mardi,10:45,12:45,Salle B1
+PROF-02,Bennani Salma,MOD-02,SDIA,Mercredi,14:30,16:30,Salle B2
+PROF-02,Bennani Salma,MOD-04,SDIA,Jeudi,16:45,18:45,Salle A1 (A assigner)
+PROF-03,Chraibi Youssef,MOD-05,SDIA,Vendredi,08:30,10:30,Labo Sec-1
+PROF-03,Chraibi Youssef,MOD-11,SICS,Lundi,10:45,12:45,Amphi A
+PROF-04,Tazi Nadia,MOD-06,SICS,Mardi,14:30,16:30,Salle B1
+PROF-04,Tazi Nadia,MOD-09,SICS,Mercredi,16:45,18:45,Salle B2
+PROF-05,Idrissi Omar,MOD-07,SICS,Jeudi,08:30,10:30,Labo IA-1
+PROF-05,Idrissi Omar,MOD-10,SICS,Vendredi,10:45,12:45,Labo Sec-1
+PROF-06,Fassi Mouna,MOD-08,SICS,Lundi,14:30,16:30,Amphi A
+PROF-07,Ouazzani Rachid,MOD-01,SDIA,Mardi,16:45,18:45,Salle B1
+PROF-07,Ouazzani Rachid,MOD-11,SICS,Mercredi,08:30,10:30,Salle B2
+PROF-08,Alaoui Hind,MOD-02,SDIA,Jeudi,10:45,12:45,Labo IA-1
+PROF-08,Alaoui Hind,MOD-05,SDIA,Vendredi,14:30,16:30,Labo Sec-1
+PROF-09,Kettani Tariq,MOD-06,SICS,Lundi,16:45,18:45,Amphi A
+PROF-09,Kettani Tariq,MOD-07,SICS,Mardi,08:30,10:30,Salle B1
