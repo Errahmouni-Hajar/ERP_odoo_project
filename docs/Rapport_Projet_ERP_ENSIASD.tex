@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{graphicx,booktabs,array,fancyhdr,hyperref}
+\hypersetup{hidelinks,pdftitle={Gestion de la scolarité à l'ENSIASD de Taroudant sous Odoo 17},pdfauthor={Hajar Errahmouni, Youssef Ait Jilali, Youness Elalaoui}}
+\setlength{\textwidth}{166mm}
+\setlength{\textheight}{238mm}
+\setlength{\oddsidemargin}{-3.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\headheight}{31pt}
+\setlength{\headsep}{14pt}
+\setlength{\footskip}{26pt}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{1.3em}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.27}
+\renewcommand{\baselinestretch}{1.13}
+\newcommand{\plateforme}{../addons/ensiasd_scolarite_ai/static/description/ensiasd.png}
+\newcommand{\depot}{\url{https://github.com/Errahmouni-Hajar/ERP_odoo_project}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\includegraphics[height=7mm]{\plateforme}}
+\fancyhead[R]{\includegraphics[height=9mm]{entete.jpg}}
+\fancyfoot[C]{\small\thepage}
+\newcommand{\titre}[1]{\clearpage\phantomsection\pdfbookmark[0]{#1}{section\thepage}\noindent{\Large\bfseries #1}\par\medskip}
+\newcommand{\sous}[1]{\par\medskip\noindent{\large\bfseries #1}\par\nobreak}
+\emergencystretch=3em
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent\includegraphics[height=11mm]{\plateforme}\hfill\includegraphics[height=16mm]{entete.jpg}
+\par\smallskip\hrule
+\begin{center}
+\vspace{9mm}
+{\large\scshape Université Ibn Zohr}\\[3mm]
+{\bfseries École Nationale Supérieure de l’Intelligence Artificielle\\ et Sciences des Données de Taroudant}\\[13mm]
+{\Large\bfseries RAPPORT DE FIN DE MODULE}\\[3mm]
+{\large Progiciels de gestion intégrés (ERP)}\\[6mm]
+\textbf{Filière}\\
+Management et Gouvernance des Systèmes d’Information\\[10mm]
+\hrule\medskip
+{\LARGE\bfseries Mise en place d’un système de gestion\\[2mm] de la scolarité sous Odoo 17}\\[4mm]
+{\large Migration des données et intégration d’un module\\ de résumé automatique des supports de cours}
+\medskip\hrule
+\vspace{12mm}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}ll}
+\textbf{Présenté par} & \textbf{Sous la direction de}\\[3pt]
+Hajar \textsc{Errahmouni} & Pr. Basma \textsc{Saad}\\
+Youssef \textsc{Ait Jilali} &\\
+Youness \textsc{Elalaoui} &
+\end{tabular*}
+\vfill
+{\small Code source et livrables du projet\\ \depot}\\[7mm]
+\textbf{Année universitaire 2026--2027}
+\end{center}
+\fontsize{12}{15.6}\selectfont\titre{Résumé}
+Ce travail porte sur la centralisation de la gestion de la scolarité à l’ENSIASD de Taroudant. Il examine les conditions de migration de sept classeurs Excel vers Odoo 17 Community et l’intégration d’un service de résumé automatique des supports de cours. L’étude repose sur un jeu de données de démonstration couvrant trois filières.\par
+La procédure de migration a permis de conserver 254 des 267 lignes sources. Elle a établi les correspondances entre 36 étudiants, 10 professeurs et 16 modules, répartis en 18 affectations pédagogiques. Le recalcul des 130 notes finales a confirmé la cohérence des résultats importés.\par
+L’évaluation du modèle extractif sur trois supports fait apparaître une réduction globale de 45,8~\% du nombre de mots. La couverture lexicale atteint 16 notions sur 17. Elle se limite à 12 notions lorsque les synthèses préexistantes sont exclues du comptage. Ces résultats soulignent la nécessité d’une validation pédagogique avant publication.\par
+\sous{Table des matières}
+\noindent Cadrage et analyse des besoins\dotfill 3\par
+\noindent Architecture et modèle de données\dotfill 4\par
+\noindent Migration et contrôle de qualité\dotfill 6\par
+\noindent Gestion des habilitations\dotfill 9\par
+\noindent Résumé automatique et évaluation\dotfill 10\par
+\noindent Tests et recette fonctionnelle\dotfill 12\par
+\noindent Présentation des interfaces\dotfill 13\par
+\noindent Installation et déploiement\dotfill 21\par
+\noindent Répartition des responsabilités et formation\dotfill 24\par
+\noindent Conclusion générale et références\dotfill 25\par
+\titre{1. Introduction générale et cadrage}
+\sous{Contexte institutionnel et problématique}
+La gestion séparée des inscriptions, des enseignements et des évaluations multiplie les opérations de saisie et de rapprochement. Une modification de filière peut ainsi être enregistrée dans le fichier des inscriptions sans être répercutée dans celui des notes. La problématique consiste à garantir la cohérence des données tout en réservant à chaque acteur les opérations qui relèvent de sa responsabilité.\par
+La solution proposée identifie chaque étudiant par son code national de l’étudiant (CNE). Le même identifiant sert à vérifier les résultats avant import, puis à retrouver la fiche Odoo à laquelle la note doit être liée.\par
+\sous{Besoins et critères de recette}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.20118\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.37081\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.42801\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Acteur} & \textbf{Opération attendue} & \textbf{Preuve recherchée}\\\midrule
+Scolarité & Importer les sept fichiers et expliquer les écarts. & Rapprocher chaque ligne avec un enregistrement conservé, rejeté ou dédoublonné.\\
+Professeur & Saisir des notes et préparer une fiche de révision. & Recalculer la moyenne et vérifier que le brouillon reste invisible au compte étudiant.\\
+Étudiant & Consulter ses résultats et les ressources publiées. & Comparer les identifiants visibles avec sa fiche et tester le refus de modification.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Périmètre de la démonstration}
+Le périmètre réunit SDIA (Sciences des données, Big Data et intelligence artificielle), SICS (Sécurité IT et confiance numérique) et MGSI (Management et gouvernance des systèmes d’information). La confidentialité des notes, la traçabilité des imports et la reprise après incident guident la conception.\par
+\par\smallskip\noindent\textit{Les chiffres décrivent un jeu synthétique. Ils permettent de vérifier le fonctionnement du prototype, sans mesurer l’effectif réel de l’école ni la réussite de ses étudiants.}\par
+\titre{2. Architecture fonctionnelle et technique}
+Odoo 17 Community fournit les comptes, les vues et les objets de gestion courants. Le module ensiasd\_scolarite\_ai ajoute les règles pédagogiques. Cette séparation permet de réutiliser le calendrier et les fiches de contact sans développer une seconde application.\par
+\sous{Flux de données et architecture applicative}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.23471\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.40434\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.36095\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Entrée} & \textbf{Traitement} & \textbf{Destination}\\\midrule
+Fichiers Excel & Python lit les classeurs, contrôle les clés et produit les CSV. & Le client XML-RPC transmet les lignes valides à Odoo.\\
+Navigateur & Les utilisateurs ouvrent les vues Odoo sur le port 8069. & Les modèles Python appliquent les règles métier.\\
+Couche Odoo & L’ORM traduit les opérations sur les objets en écritures en base. & PostgreSQL 15 conserve les enregistrements.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Justification du choix des modules standard}
+La migration associe les personnes à des contacts (res.partner) et les enseignants à des employés (hr.employee). Pour les contrôles et les examens, elle crée ou retrouve des événements dans calendar.event. Le fil de discussion de la fiche, appelé Chatter, enregistre la génération puis la publication du résumé.\par
+\sous{Persistance et dépendances}
+Docker Compose définit les services db et odoo. Deux volumes distincts conservent la base et les fichiers Odoo. Les répertoires addons et config sont montés depuis le dépôt. Une sauvegarde exploitable doit donc réunir la base, les fichiers associés et la version du module.\par
+\par\smallskip\noindent\textit{Le script alimente le calendrier lors de l’import. Une modification ultérieure dans une vue ne prouve pas que l’autre vue sera actualisée. Ce comportement doit être testé séparément.}\par
+\titre{3. Modélisation des données académiques}
+Le module définit huit objets métier. Dans le tableau, chaque nom technique est précédé dans le code du préfixe ensiasd. Les relations remplacent les rapprochements manuels par nom ou par intitulé.\par
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.23471\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.34911\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.41617\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Objet} & \textbf{Identification} & \textbf{Relation ou contrainte}\\\midrule
+filiere & Code unique, intitulé & Regroupe plusieurs étudiants et modules.\\
+module & Code unique, coefficient et semestre & Plusieurs filières par module et plusieurs modules par filière.\\
+student & CNE unique, coordonnées et date de naissance & Lien vers la filière, le contact et le compte utilisateur.\\
+professor & Code professeur unique & Lien vers les modules, le contact et la fiche employé.\\
+schedule & Jour, horaire et salle & Associe un enseignant, une filière et un module.\\
+exam & Type et date de l’épreuve & Réunit module, filière, surveillants et événement du calendrier.\\
+grade & Couple étudiant et module unique & Stocke les deux notes et calcule le résultat et le statut.\\
+course.material & Titre, fichier ou texte, état & Relie le professeur au module et conserve résumé, moteur et date.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Relations entre les entités et les comptes utilisateurs}
+À partir d’une note, Odoo remonte à l’étudiant puis à son compte. La règle de lecture compare ce compte à la session ouverte. À partir d’un support, Odoo déduit les filières du module. Cette seconde relation explique pourquoi un module partagé demande un traitement particulier.\par
+\par\smallskip\noindent\textit{La clé étudiant–module empêche une seconde note pour le même couple. Pour conserver plusieurs années ou sessions, il faudrait ajouter ces dimensions à la clé avant une nouvelle campagne.}\par
+\titre{4. Préparation et qualité des données}
+Le script clean\_and\_prepare.py lit les classeurs avec openpyxl. Il harmonise notamment les numéros de téléphone, les courriels, les dates et les heures. Les contrôles d’unicité et de référence interviennent avant la production des fichiers CSV destinés à Odoo.\par
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.27219\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.13807\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16371\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1499\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.12426\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15187\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Source} & \textbf{Brutes} & \textbf{Gardées} & \textbf{Corrigées} & \textbf{Rejets} & \textbf{Doublons}\\\midrule
+Étudiants & 39 & 36 & 33 & 1 & 2\\
+Professeurs & 11 & 10 & 7 & 0 & 1\\
+Modules et filières & 20 & 18 & 0 & 1 & 1\\
+Horaires & 24 & 24 & 2 & 0 & 0\\
+Contrôles & 18 & 18 & 2 & 0 & 0\\
+Examens & 18 & 18 & 2 & 0 & 0\\
+Notes & 137 & 130 & 1 & 6 & 1\\
+Total & 267 & 254 & 47 & 8 & 5\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Analyse du bilan de migration}
+Le taux de conservation atteint 254 / 267, soit 95,1~\%. Les 47 lignes corrigées sont déjà comprises dans les lignes conservées. Les 13 lignes écartées se répartissent entre huit rejets et cinq doublons.\par
+\sous{Incidence des anomalies sur les données dépendantes}
+Dans le classeur des étudiants, la ligne 26 ne précise aucune filière valide. Son rejet entraîne celui des quatre notes associées, lignes 98 à 101. Deux autres notes sont écartées~: un contrôle à 23,5 sur 20 et un examen sans valeur. Une note absente ne devient donc pas un zéro.\par
+\par\smallskip\noindent\textit{Pour reprendre ce lot, corriger d’abord la fiche étudiante à partir d’une source validée, puis retraiter les quatre notes liées. Le fichier rejected\_rows.csv indique la source, la ligne et le motif.}\par
+\titre{5. Intégration des données dans Odoo}
+\sous{Ordre de chargement}
+Le client XML-RPC crée les filières et les modules avant les objets qui les utilisent. Il mémorise les identifiants Odoo associés aux codes des fichiers. Il peut ensuite rattacher les étudiants et professeurs, charger les créneaux et les épreuves, puis résoudre chaque couple étudiant–module pour importer les notes.\par
+\sous{Traitement des modules communs aux filières}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.21302\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.40434\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.38264\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Filière} & \textbf{Enseignements} & \textbf{Partage}\\\midrule
+SDIA & MOD-01 à MOD-05 et MOD-11 & ERP avec MGSI et bases de données avec SICS.\\
+SICS & MOD-06 à MOD-11 & MOD-11 reste une fiche commune.\\
+MGSI & MOD-01 et MOD-12 à MOD-16 & L’ERP est assuré en MGSI par Pr. Basma SAAD.\\
+\bottomrule\end{tabular}}\par\medskip
+Le catalogue regroupe les lignes par code de module et conserve toutes les filières associées. Les deux modules partagés ont chacun deux affectations. Pour distinguer leurs épreuves, la recherche utilise le module, le type d’évaluation et la filière.\par
+\sous{Application à la filière MGSI}
+Le programme de démonstration complète le cours ERP par la gouvernance des SI, la gestion de projets, l’audit, la business intelligence et la conduite du changement. Les trois membres du trinôme sont inscrits avec des identifiants fictifs. Aucune note ne leur a été attribuée.\par
+\sous{Procédure de reprise des imports}
+La méthode search\_or\_create recherche une fiche puis la met à jour ou la crée. La qualité du résultat dépend du critère de recherche. Avant une reprise réelle, rejouer deux fois le même lot sur une copie et comparer les identifiants, les volumes et les liens, notamment ceux des épreuves.\par
+\titre{6. Vérification des résultats académiques}
+Le modèle grade accepte deux composantes comprises entre 0 et 20. Il pondère le contrôle continu (CC) à 40~\% et l’examen à 60~\%, puis arrondit le résultat à deux décimales. À partir de 10 sur 20, le statut devient «~Validé~». En dessous, il devient «~Rattrapage~».\par
+\sous{Exemple tiré du module MOD-01}
+\par\smallskip\noindent\textit{Contrôle continu~: 12,44 / 20      •      Examen~: 18,97 / 20\\ 0,40 $\times$ 12,44 + 0,60 $\times$ 18,97 = 16,358. Après arrondi, la fiche affiche 16,36 / 20. Le résultat est validé.}\par
+\sous{Recalcul indépendant des lignes du fichier 07\_notes.csv}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.23274\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18738\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1854\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2071\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18738\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Filière} & \textbf{Lignes} & \textbf{Validées} & \textbf{Rattrapage} & \textbf{Écarts}\\\midrule
+SDIA & 70 & 68 & 2 & 0\\
+SICS & 60 & 57 & 3 & 0\\
+Ensemble & 130 & 125 & 5 & 0\\
+\bottomrule\end{tabular}}\par\medskip
+Pour chaque ligne, nous avons converti les deux notes en nombres, appliqué la formule du modèle et comparé le résultat arrondi à la colonne Note\_Finale. Les 130 valeurs coïncident. Le classement ci-dessus utilise le seuil du code sur les résultats recalculés.\par
+\sous{Interprétation et limites}
+L’unité observée est le couple étudiant–module. Les cinq résultats sous le seuil ne correspondent donc pas nécessairement à cinq personnes distinctes. Le contrôle vérifie la cohérence du fichier et de la formule. Il ne démontre pas que toutes les inscriptions attendues ont une note.\par
+Pour contrôler l’exhaustivité, la scolarité devra comparer les couples attendus selon les inscriptions avec les couples importés et documenter les absences, dispenses et reports.\par
+\titre{7. Gestion des habilitations}
+Les autorisations du fichier ir.model.access.csv portent sur les opérations permises par modèle. Les règles de ensiasd\_security.xml déterminent ensuite les enregistrements concernés. Il faut vérifier les deux niveaux avec un compte distinct pour chaque rôle.\par
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.20907\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.38067\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.41026\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Profil} & \textbf{Notes} & \textbf{Supports}\\\midrule
+Étudiant & Lecture de ses seules notes par correspondance entre la fiche et le compte connecté. & Lecture des résumés publiés pour une filière à laquelle il appartient.\\
+Professeur & Saisie et correction dans les modules enseignés. La suppression est exclue. & Gestion de ses supports pour les modules attribués. Un collègue ne peut pas les modifier.\\
+Administration & Accès aux résultats de toutes les filières et gestion des référentiels. & Accès aux trois fiches, y compris au résumé en attente de publication.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Vérification avec des comptes distincts}
+Le compte étudiant SDIA accède à trois notes sur 130. Une tentative d’écriture est refusée. La recette publie temporairement un support SICS et vérifie que le compte SDIA ne voit toujours que ses deux supports. La transaction est ensuite annulée.\par
+Le test enseignant compare les notes accessibles aux affectations du professeur. Une modification autorisée fait évoluer la décision au seuil de 10. Les essais hors module et au-dessus de 20 sont refusés. La modification du support d’un collègue échoue également.\par
+\par\smallskip\noindent\textit{La règle de saisie repose sur le module enseigné. Si deux enseignants du même module doivent être séparés par groupe ou par filière, une affectation plus fine sera nécessaire avant le déploiement réel.}\par
+\titre{8. Méthode de résumé automatique}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.21696\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.78304\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Étape} & \textbf{Traitement dans course\_material.py}\\\midrule
+1   Dépôt & Le professeur renseigne le titre, le module et le contenu. Si du texte est saisi, il est prioritaire sur le fichier PDF ou TXT.\\
+2   Extraction & Le bouton de génération refuse une source de moins de 30 caractères. Pour un PDF numérisé sans texte exploitable, fournir une transcription.\\
+3   Génération & Le moteur reçoit les 18 000 premiers caractères. Le résultat, le moteur et la date sont enregistrés. La fiche passe à «~Résumé généré~».\\
+4   Relecture & L’enseignant vérifie définitions, formules et exceptions. La publication exige un résumé renseigné. La qualité de la relecture reste une responsabilité humaine.\\
+5   Diffusion & Le bouton de publication rend la fiche visible selon les règles d’accès. Une nouvelle génération replace la fiche dans l’état intermédiaire.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Justification du choix du modèle}
+Le code essaie Gemini si sa clé est configurée, puis une API compatible OpenAI si elle est disponible. À défaut de résultat exploitable, le traitement local sélectionne des phrases du cours. Les trois essais présentés ici utilisent ce dernier mode.\par
+\sous{Classement et sélection des phrases par TextRank}
+TextRank relie les phrases par similarité cosinus sur les mots significatifs. Le score combine centralité (45~\%), fréquence (55~\%) et bonus de position et de vocabulaire. Ce choix évite une clé externe et garde les cours sur le serveur local en mode hors ligne.\par
+\par\smallskip\noindent\textit{Pour un support long, vérifier la fin du document séparément. Un chapitre situé au-delà des 18 000 caractères peut manquer même lorsque toutes les étapes de génération réussissent.}\par
+\titre{9. Évaluation du modèle extractif}
+Le fichier evaluation\_resumes\_ia.json donne les longueurs et les notions recherchées pour chaque cours. La part conservée divise le nombre de mots du résumé par celui de la source. La couverture correspond à la proportion de notions attendues dont le libellé apparaît dans le résumé. Les deux indicateurs répondent à des questions différentes.\par
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.25049\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.13609\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.14398\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16371\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.14793\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15779\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Cours} & \textbf{Source} & \textbf{Résumé} & \textbf{Part gardée} & \textbf{Notions} & \textbf{Hors bilan}\\\midrule
+ERP & 330 & 202 & 61,2~\% & 5 / 5 & 5 / 5\\
+Langage (NLP) & 292 & 144 & 49,3~\% & 5 / 6 & 4 / 6\\
+Cryptographie & 277 & 141 & 50,9~\% & 6 / 6 & 3 / 6\\
+Total & 899 & 487 & 54,2~\% & 16 / 17 & 12 / 17\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Couverture sans la rubrique «~À retenir~»}
+Hors synthèse finale, la couverture atteint 100~\% pour le cours ERP, 66,7~\% pour le traitement du langage et 50~\% pour la cryptographie. Le résumé du cours de traitement du langage omet le terme «~extractif~». Sur les trois cours, la réduction atteint 412 mots. Sans les rubriques finales, quatre notions supplémentaires disparaissent du comptage, dont trois en cryptographie.\par
+\sous{Portée de l’évaluation}
+La présence d’un mot clé ne garantit ni la justesse de sa définition ni la compréhension du lecteur. Les trois textes courts ne permettent pas de comparer les moteurs externes. Pour étendre l’essai, faire annoter des cours inédits par deux professeurs et relever les omissions, contresens et temps de relecture.\par
+\par\smallskip\noindent\textit{Lecture du tableau~: les deux colonnes de longueur sont en mots. «~Hors bilan~» exclut la rubrique «~À retenir~» du comptage des notions. Le total agrège les effectifs des trois cours.}\par
+\titre{10. Protocole de validation et résultats}
+\sous{Résultats des huit tests automatisés}
+Les huit tests automatisés ont réussi. Ils couvrent les seuils d’effectifs, les notes, la structure XML, la syntaxe Python, le résumeur local, la simulation de migration, la réconciliation des fichiers et les conflits de planning. La recette Odoo complète ces tests sur la base ensiasd\_erp.\par
+\sous{Résultats sur la plateforme}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.09665\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33925\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5641\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Réf.} & \textbf{Scénario} & \textbf{Résultat observé}\\\midrule
+R1 & Charger les interfaces & Listes et formulaires des huit modèles accessibles aux trois profils selon leurs droits.\\
+R2 & Rapprocher les objets & 36 étudiants, 10 professeurs, 3 filières, 16 modules et 18 affectations.\\
+R3 & Vérifier les liens & 36 contacts étudiants, 10 contacts enseignants et 10 fiches employé liées.\\
+R4 & Examiner le planning & 24 créneaux et 36 événements. Deux surveillants par épreuve, sans chevauchement entre épreuves.\\
+R5 & Recalculer les notes & 130 résultats concordants. Refus de la note 21.\\
+R6 & Remplacer un support & Retour au brouillon, publication bloquée avant la génération et lecture du PDF réussie.\\
+R7 & Ouvrir la session étudiante & Deux résumés et trois notes. Écriture refusée.\\
+R8 & Changer d’enseignant & Modification du cours d’un collègue refusée.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Reproductibilité des essais}
+Le fichier tests/recette\_odoo.py exécute les essais avec les comptes de démonstration dans le shell Odoo. Une annulation finale restaure les données après les essais d’écriture. Les captures suivantes montrent les états conservés.\par
+\normalsize\titre{11. Authentification et catalogue pédagogique}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=117pt,keepaspectratio]{rapport_captures/00_Connexion.png}\par\small\textbf{Figure 1.} Connexion à la base ENSIASD. Les droits dépendent du compte choisi.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 479.4bp 0 0,clip,width=\linewidth,height=100pt,keepaspectratio]{rapport_captures/01b_Filieres.png}\par\small\textbf{Figure 2.} Les trois filières regroupent chacune six enseignements.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=273pt,keepaspectratio]{rapport_captures/01_Modules.png}\par\small\textbf{Figure 3.} Les modules partagés apparaissent une seule fois avec plusieurs étiquettes de filière.\end{minipage}\par\vfill
+\titre{12. Intégration des contacts et des employés}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=236pt,keepaspectratio]{rapport_captures/02_Contacts.png}\par\small\textbf{Figure 4.} Contacts réunit les coordonnées de la communauté scolaire. Le total de cette vue inclut aussi les partenaires techniques et les comptes de démonstration.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=236pt,keepaspectratio]{rapport_captures/03_Employes.png}\par\small\textbf{Figure 5.} Employés regroupe les dix professeurs et le compte administratif. La fiche liée permet de retrouver un enseignant depuis le dossier pédagogique.\end{minipage}\par\vfill
+\titre{13. Dossiers des étudiants et des enseignants}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 936.7bp 0 0,clip,width=\linewidth,height=162pt,keepaspectratio]{rapport_captures/05_Etudiants.png}\par\small\textbf{Figure 6.} Extrait des 36 inscriptions. La liste associe CNE, nom, filière et coordonnées.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=105pt,keepaspectratio]{rapport_captures/05b_Trinome_MGSI.png}\par\small\textbf{Figure 7.} Le tri par CNE fait apparaître les trois membres du trinôme en MGSI. Les identifiants et les adresses de démonstration sont fictifs.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 211.5bp 0 0,clip,width=\linewidth,height=190pt,keepaspectratio]{rapport_captures/06_Professeurs.png}\par\small\textbf{Figure 8.} Les dix enseignants et leurs modules. La fiche de Pr. Basma SAAD est associée au cours ERP.\end{minipage}\par\vfill
+\titre{14. Planification des activités pédagogiques}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 314.3bp 0 0,clip,width=\linewidth,height=244pt,keepaspectratio]{rapport_captures/07_Horaires.png}\par\small\textbf{Figure 9.} Extrait des 24 créneaux hebdomadaires. La scolarité peut rapprocher le jour, la salle et l’enseignant de chaque module.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 749.2bp 0 0,clip,width=\linewidth,height=243pt,keepaspectratio]{rapport_captures/08_Epreuves.png}\par\small\textbf{Figure 10.} Extrait des 18 contrôles et 18 examens. Le calendrier de chaque filière identifie deux surveillants par épreuve.\end{minipage}\par\vfill
+\titre{15. Calendrier et suivi des évaluations}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=251pt,keepaspectratio]{rapport_captures/04_Calendrier.png}\par\small\textbf{Figure 11.} Contrôles de novembre 2026. Le calendrier affiche les heures locales après conversion depuis UTC. Les dates des examens figurent dans les fichiers de janvier et février 2027.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=240pt,keepaspectratio]{rapport_captures/09_Notes.png}\par\small\textbf{Figure 12.} La liste des notes présente les deux composantes, la moyenne calculée et la décision. Le rapprochement complet des 130 notes figure page 8.\end{minipage}\par\vfill
+\titre{16. Dépôt et validation des supports de cours}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=238pt,keepaspectratio]{rapport_captures/10b_Depot_brouillon.png}\par\small\textbf{Figure 13.} Brouillon du cours ERP. Le professeur choisit le module, joint le fichier et lance la génération. Ce brouillon de démonstration a été abandonné après la capture.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=246pt,keepaspectratio]{rapport_captures/11_Resume_avant_publication.png}\par\small\textbf{Figure 14.} Exemple distinct en SICS. Le résumé est enregistré et reste en attente de publication. L’enseignant peut le relire et corriger les omissions.\end{minipage}\par\vfill
+\titre{17. Publication des résumés}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=249pt,keepaspectratio]{rapport_captures/10_Depot_ERP.png}\par\small\textbf{Figure 15.} La fiche ERP publiée conserve le fichier, le nom du moteur, la date et les messages de suivi. Le cours est commun à SDIA et MGSI.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 444.1bp 0 0,clip,width=\linewidth,height=99pt,keepaspectratio]{rapport_captures/12_Publications.png}\par\small\textbf{Figure 16.} Administration. Les trois supports sont visibles, dont deux publiés et un en attente.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 454.7bp 0 0,clip,width=\linewidth,height=95pt,keepaspectratio]{rapport_captures/13_Resumes_etudiant.png}\par\small\textbf{Figure 17.} Étudiant SDIA. Les deux cours publiés de sa filière sont accessibles. Le support SICS ne figure pas dans cette liste.\end{minipage}\par\vfill
+\titre{18. Consultation par les étudiants}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=258pt,keepaspectratio]{rapport_captures/14_Lecture_etudiant.png}\par\small\textbf{Figure 18.} Le compte étudiant peut consulter la synthèse ERP. Les boutons de génération et de publication sont réservés aux enseignants et à l’administration.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 380.7bp 0 0,clip,width=\linewidth,height=125pt,keepaspectratio]{rapport_captures/15_Notes_etudiant.png}\par\small\textbf{Figure 19.} Le relevé de démonstration comporte trois notes pour un seul étudiant.\end{minipage}\par\vfill
+\par\smallskip\noindent\textit{La recette complète ce contrôle visuel par une tentative d’écriture et une comparaison des identifiants avec ceux de la fiche étudiante.}\par
+\titre{19. Installation de Docker sous Windows}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=192pt,keepaspectratio]{installation/1.png}\par\small\textbf{Figure 20.} Installation de Docker Desktop via winget. La dernière ligne confirme la réussite.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=103pt,keepaspectratio]{installation/2.png}\par\small\textbf{Figure 21.} Versions vérifiées sur ce poste~: Docker 29.1.2 et Compose 5.0.1.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=171pt,keepaspectratio]{installation/3.png}\par\small\textbf{Figure 22.} Le statut «~Engine running~» confirme que le moteur répond. La présence du client en ligne de commande ne suffit pas pour démarrer les conteneurs.\end{minipage}\par\vfill
+\titre{20. Initialisation des services et de la base}
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=229pt,keepaspectratio]{installation/4.png}\par\small\textbf{Figure 23.} Compose télécharge les images, crée les volumes et lance les deux services. La commande de contrôle affiche le port 8069 et les conteneurs actifs.\end{minipage}\par\vfill
+\vfill\noindent\begin{minipage}{\linewidth}\centering\includegraphics[trim=0 0.0bp 0 0,clip,width=\linewidth,height=252pt,keepaspectratio]{installation/5.png}\par\small\textbf{Figure 24.} Le journal présente le début de l’initialisation de la base et le chargement des modules. Les contrôles fonctionnels de la page 12 valident la suite du démarrage.\end{minipage}\par\vfill
+\titre{21. Procédure de déploiement local}
+Prérequis~: Docker Desktop avec Compose opérationnel, Python et les fichiers du dépôt. Exécuter les blocs dans PowerShell à la racine du projet. Les CSV nettoyés sont déjà fournis. Utiliser une base dédiée à la démonstration.\par
+\sous{1   Préparer Python et vérifier les fichiers}
+\begin{verbatim}
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python migration\import_to_odoo.py --dry-run
+\end{verbatim}
+\sous{2   Initialiser la base une seule fois}
+\begin{verbatim}
+docker compose version
+docker compose up -d db
+docker compose exec db pg_isready -U odoo
+\end{verbatim}
+Attendre que PostgreSQL accepte les connexions avant de poursuivre. Le caractère accent grave en fin de ligne prolonge la commande PowerShell.\par
+\begin{verbatim}
+docker compose run --rm odoo odoo -d ensiasd_erp `
+  -i ensiasd_scolarite_ai --without-demo=all --stop-after-init
+docker compose up -d odoo
+docker compose logs --tail 40 odoo
+\end{verbatim}
+\sous{3   Importer et contrôler}
+Dès que http://localhost:8069 répond, exécuter la commande suivante avec les paramètres par défaut du projet local. Comparer ensuite les volumes à R2.\par
+\begin{verbatim}
+python migration\import_to_odoo.py --db ensiasd_erp
+\end{verbatim}
+\par\smallskip\noindent\textit{Relances~: docker compose up -d. Arrêt~: docker compose down. Éviter l’option -v qui supprime les volumes. Avant toute exposition réseau, remplacer les identifiants de démonstration et restreindre l’accès.}\par
+\fontsize{12}{15.6}\selectfont\titre{22. Organisation du projet et accompagnement}
+\sous{Répartition du travail sur quinze jours}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.28008\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.71992\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Membre} & \textbf{Responsabilités au sein du trinôme}\\\midrule
+Hajar Errahmouni & Analyse des besoins et conception du modèle relationnel. Conception et pilotage de la migration des sept classeurs~: normalisation, dédoublonnage, contrôle des liens entre fichiers et rapprochement des résultats après import.\\
+Youssef Ait Jilali & Déploiement des services Docker, paramétrage de Contacts, Employés et Calendrier, création des vues et configuration des habilitations.\\
+Youness Elalaoui & Développement du client XML-RPC et du module de résumé automatique, tests unitaires, préparation de la formation et mise en forme du rapport.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Plan de formation proposé}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.25049\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1716\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.57791\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Public} & \textbf{Durée} & \textbf{Exercice de validation}\\\midrule
+Scolarité & 2 h & Importer un lot, retrouver un rejet, le corriger et vérifier le résultat après reprise.\\
+Professeurs & 1 h 30 & Saisir une note, relire une synthèse et contrôler sa publication depuis un compte étudiant.\\
+Étudiants & 45 min & Retrouver son horaire, ses notes et un support publié, puis signaler une anomalie.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Transition vers le système intégré}
+Sur un lot pilote des trois filières, la scolarité conserve une copie datée des classeurs et désigne un référent pour les écarts. Après rapprochement, elle annonce quelle source fait foi et clôt la double saisie. Les exports restent disponibles pour les contrôles ponctuels.\par
+\par\smallskip\noindent\textit{Avant la bascule, restaurer une sauvegarde sur une base isolée et ouvrir une pièce jointe. En cas d’écart non résolu, suspendre les saisies, rétablir la dernière version validée et consigner les corrections à rejouer.}\par
+\titre{Conclusion générale et références}
+La mise en œuvre d’Odoo 17 a permis de réunir les données administratives et pédagogiques des trois filières dans un référentiel commun. La migration a mis en évidence la nécessité de distinguer un module de ses affectations. Le maintien des 18 associations entre modules et filières constitue, à ce titre, un critère de validation aussi important que la concordance des 130 notes finales.\par
+L’intégration du résumé automatique dans le parcours de publication facilite la préparation des fiches de révision. La couverture lexicale observée dépend toutefois de la structure des supports étudiés. Une évaluation sur un corpus élargi, associant les enseignants à l’analyse des omissions et des contresens, permettrait de mieux apprécier la qualité pédagogique des synthèses.\par
+\sous{Perspectives de déploiement institutionnel}
+\par\medskip\noindent{\small\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.25641\linewidth-2\tabcolsep-0.1pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.74359\linewidth-2\tabcolsep-0.1pt\relax}}\toprule
+\textbf{Priorité} & \textbf{Critère de décision}\\\midrule
+Données & Retrouver les deux affectations de MOD-11 et vérifier la stabilité des volumes après deux imports.\\
+Accès & Tester deux comptes par rôle, documenter le périmètre de diffusion et valider la saisie des notes par enseignant.\\
+Exploitation & Restaurer base et fichiers, remplacer les secrets par défaut et valider les conditions d’envoi des cours à une API externe.\\
+\bottomrule\end{tabular}}\par\medskip
+\sous{Sources et reproductibilité}
+Le dépôt réunit les sept classeurs, le module, les scripts, les tests et les captures. Les cinq vues d’installation proviennent du poste Windows du trinôme. Les vues Odoo ont été capturées dans Opera sur la base locale.\par
+\noindent\depot\par
+\begin{itemize}
+\item \href{https://github.com/Errahmouni-Hajar/ERP_odoo_project/blob/main/data/cleaned/quality_report.md}{Bilan de migration et journal des écarts.}
+\item \href{https://github.com/Errahmouni-Hajar/ERP_odoo_project/blob/main/docs/evaluation_resumes_ia.json}{Résumés générés et indicateurs de couverture.}
+\item \href{https://github.com/Errahmouni-Hajar/ERP_odoo_project/blob/main/tests/recette_odoo.py}{Scénarios de recette exécutés dans Odoo.}
+\end{itemize}
+\end{document}

@@ -17,7 +17,7 @@ Solution complète pour le projet de fin de module ERP : remplacement des 7 fich
 - `scripts/demo_ai_summary.py` : recette IA de bout en bout (comptes Prof/Étudiant de démo, dépôt, résumé, publication, contrôle des droits) → `docs/evaluation_resumes_ia.json`.
 - `scripts/capture_screenshots.py` : captures d'écran Odoo (Selenium + Edge headless) → `docs/captures/`.
 - `tests/test_project.py` : Suite de tests automatisés.
-- `docs/Rapport_Projet_ERP_ENSIASD.pdf` : Rapport complet du projet (généré via `scripts/rapport_final.py`).
+- `docs/Rapport_Projet_ERP_ENSIASD.pdf` : Rapport complet du projet (source LaTeX dans `docs/Rapport_Projet_ERP_ENSIASD.tex`).
 
 ## Validation et captures
 
@@ -58,7 +58,7 @@ Get-Content -Raw -Encoding utf8 tests/recette_odoo.py | docker compose exec -T o
 
 ## Reproduire le PDF
 
-Les 19 captures de la plateforme et les 5 captures Windows sont déjà incluses. Depuis la racine du dépôt, exécuter `python -m pip install pymupdf` puis `python scripts/rapport_final.py`. Les anciennes versions Markdown et LaTeX, le dossier docs/captures et le script build_report_pdf.py sont historiques.
+Les 19 captures de la plateforme et les 5 captures Windows sont incluses. Depuis la racine du dépôt, lancer `tectonic docs/Rapport_Projet_ERP_ENSIASD.tex` ou compiler cette [source LaTeX](docs/Rapport_Projet_ERP_ENSIASD.tex) avec XeLaTeX depuis le dossier docs. Les anciens générateurs Python et les autres versions Markdown et LaTeX sont historiques.
 
 ## Utilisation locale
 
