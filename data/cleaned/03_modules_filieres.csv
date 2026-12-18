@@ -12,3 +12,8 @@ MOD-09,"Gouvernance, Risque et Conformité (GRC)",SICS,Sécurité IT et Confianc
 MOD-10,Cloud Security & DevSecOps,SICS,Sécurité IT et Confiance Numérique,4,S4
 MOD-11,Bases de Données Avancées & NoSQL,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",3,S3
 MOD-11,Bases de Données Avancées & NoSQL,SICS,Sécurité IT et Confiance Numérique,3,S3
+MOD-12,Gouvernance et stratégie des systèmes d’information,MGSI,Management et Gouvernance des Systèmes d’Information,4,S3
+MOD-13,Gestion de projets informatiques,MGSI,Management et Gouvernance des Systèmes d’Information,4,S3
+MOD-14,Audit et contrôle interne des systèmes d’information,MGSI,Management et Gouvernance des Systèmes d’Information,3,S4
+MOD-15,Business intelligence et tableaux de bord,MGSI,Management et Gouvernance des Systèmes d’Information,4,S4
+MOD-16,Transformation numérique et conduite du changement,MGSI,Management et Gouvernance des Systèmes d’Information,3,S4

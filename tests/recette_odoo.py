@@ -32,7 +32,7 @@ def check():
             assert views["tree"]["arch"] and views["form"]["arch"]
     print("OK : vues liste et formulaire pour les trois rôles")
     modules = model("module").search([])
-    assert len(modules) == 11 and sum(len(m.filiere_ids) for m in modules) == 13
+    assert len(modules) == 16 and sum(len(m.filiere_ids) for m in modules) == 18
     assert len(modules.filtered(lambda m: m.code == "MOD-11").filiere_ids) == 2
     assert len(model("student").search([]).partner_id) == 36
     assert len(model("professor").search([]).employee_id) == 10
@@ -41,9 +41,15 @@ def check():
     mgsi = model("filiere").search([("code", "=", "MGSI")]).ensure_one()
     assert set(mgsi.student_ids.mapped("name")) == {"Hajar Errahmouni", "Youssef Ait Jilali", "Youness Elalaoui"}
     assert "Pr. Basma SAAD" in mgsi.module_ids.professor_ids.mapped("name")
+    assert set(mgsi.module_ids.mapped("code")) == {"MOD-01", "MOD-12", "MOD-13", "MOD-14", "MOD-15", "MOD-16"}
+    for course in mgsi.module_ids:
+        domain = [("filiere_id", "=", mgsi.id), ("module_id", "=", course.id)]
+        slot = model("schedule").search(domain).ensure_one()
+        assert slot.professor_id in course.professor_ids
+        assert sorted(model("exam").search(domain).mapped("exam_type")) == ["controle", "examen"]
     exams = model("exam").search([])
-    assert len(exams) == len(exams.calendar_event_id) == 26
-    assert model("schedule").search_count([]) == 19
+    assert len(exams) == len(exams.calendar_event_id) == 36
+    assert model("schedule").search_count([]) == 24
     assert model("schedule").with_user(teacher).search_count([]) == 2
     assert model("exam").with_user(student).search_count([]) == 12
     zone = pytz.timezone("Africa/Casablanca")

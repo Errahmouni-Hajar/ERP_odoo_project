@@ -139,8 +139,22 @@ def generate_students() -> list[list]:
     return rows
 
 
+# Catalogue de démonstration MGSI : code, titre, coefficient, semestre, enseignant, jour.
+MGSI_COURSES = [
+    ("MOD-12", "Gouvernance et stratégie des systèmes d’information", 4, "S3", "PROF-04", "Mercredi"),
+    ("MOD-13", "Gestion de projets informatiques", 4, "S3", "PROF-07", "Mardi"),
+    ("MOD-14", "Audit et contrôle interne des systèmes d’information", 3, "S4", "PROF-06", "Jeudi"),
+    ("MOD-15", "Business intelligence et tableaux de bord", 4, "S4", "PROF-08", "Vendredi"),
+    ("MOD-16", "Transformation numérique et conduite du changement", 3, "S4", "PROF-07", "Lundi"),
+]
+
+
 def generate_professors() -> list[list]:
     rows = [list(p) for p in PROFESSORS]
+    for row in rows:
+        for code, _, _, _, teacher, _ in MGSI_COURSES:
+            if row[0] == teacher:
+                row[5] += ", " + code
     # Inject noise
     rows[2][3] = "y.chraibi@ensiasd.ac.ma "  # trailing space
     rows[4][4] = ""  # missing phone
@@ -155,6 +169,8 @@ def generate_modules_filieres() -> list[list]:
     for code, nom, fil_codes, coef, sem in MODULES:
         for fc in fil_codes.split(";"):
             rows.append([code, nom, fc, filiere_map[fc], coef, sem])
+    for code, title, coef, semester, _, _ in MGSI_COURSES:
+        rows.append([code, title, "MGSI", filiere_map["MGSI"], coef, semester])
     # Inject noise: duplicate entry + inconsistent filiere case
     rows.append(["MOD-02", "Machine Learning Avancé", "sdia", filiere_map["SDIA"], 5, "S3"])
     rows.append(["MOD-99", "", "SICS", filiere_map["SICS"], None, "S4"])  # missing module name & coef
@@ -177,6 +193,9 @@ def generate_horaires() -> list[list]:
             idx += 1
     rows.append(["PROF-03", "Chraibi Youssef", "MOD-11", "SDIA", "Samedi", "08:30", "10:30", "Salle B2"])
     rows.append(["PROF-10", "SAAD Basma", "MOD-01", "MGSI", "Lundi", "14:30", "16:30", "Salle A2"])
+    names = {p[0]: f"{p[1]} {p[2]}" for p in PROFESSORS}
+    for code, _, _, _, teacher, day in MGSI_COURSES:
+        rows.append([teacher, names[teacher], code, "MGSI", day, "08:30", "10:30", "Salle A2"])
     # Inject noise: inconsistent time format and missing salle
     rows[1][5] = "10h45"
     rows[3][7] = ""
@@ -209,6 +228,9 @@ def generate_calendrier(kind: str) -> list[list]:
     rows[8][7] = "PROF-09, PROF-01"
     rows[9][7] = "PROF-01, PROF-02"
     rows.append(["MOD-01", MODULES[0][1], "MGSI", rows[0][3], "14:00", "16:00", "Salle A2", "PROF-10, PROF-03"])
+    for index, (code, title, _, _, teacher, _) in enumerate(MGSI_COURSES):
+        date = f"2026-11-{16 + index}" if kind == "controle" else f"2027-02-{1 + index:02d}"
+        rows.append([code, title, "MGSI", date, "11:00", "12:30", "Salle A2", f"{teacher}, PROF-10"])
     # Inject missing proctor
     rows[4][7] = ""
     return rows

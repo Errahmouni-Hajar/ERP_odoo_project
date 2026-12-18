@@ -14,16 +14,16 @@ Le navigateur accède à Odoo 17 sur le port 8069. Le module ensiasd_scolarite_a
 |---|---|---|
 | 01 | CNE vers ensiasd.student et contact | 36 étudiants, minimum 30 |
 | 02 | ID professeur vers ensiasd.professor, contact et employé | 10 enseignants, minimum 8 |
-| 03 | Code module et code filière vers une relation plusieurs-à-plusieurs | 11 modules, 3 filières, 13 liens dont MOD-11 partagé entre SDIA et SICS et MOD-01 entre SDIA et MGSI |
-| 04 | Enseignant, module, filière, jour et début vers ensiasd.schedule | 19 créneaux couvrant les 13 associations |
-| 05 et 06 | Module, filière et type vers ensiasd.exam | 13 contrôles et 13 examens, deux surveillants par épreuve et 26 événements |
+| 03 | Code module et code filière vers une relation plusieurs-à-plusieurs | 16 modules, 3 filières, 18 liens dont MOD-11 partagé entre SDIA et SICS et MOD-01 entre SDIA et MGSI |
+| 04 | Enseignant, module, filière, jour et début vers ensiasd.schedule | 24 créneaux couvrant les 18 associations |
+| 05 et 06 | Module, filière et type vers ensiasd.exam | 18 contrôles et 18 examens, deux surveillants par épreuve et 36 événements |
 | 07 | CNE et module vers ensiasd.grade | 130 notes vérifiées, 40 % contrôle et 60 % examen, validation à partir de 10 |
 
 Les classeurs 04 à 06 ont été régénérés pour couvrir le module commun et corriger les collisions. Le jeu fictif attribue la salle A1 au créneau sans salle et deux enseignants disponibles aux surveillances manquantes. Une reprise réelle nécessiterait la validation de la scolarité. Les horaires locaux sont convertis en UTC pour Calendrier. Le contrôle des collisions compare les créneaux hebdomadaires entre eux et les épreuves entre elles. Les horaires hebdomadaires n’ont pas de période de validité.
 
-Les 247 lignes brutes donnent 234 lignes conservées, dont 47 corrigées, 8 rejets et 5 doublons. Les corrections figurent dans [le journal détaillé](../data/cleaned/corrected_rows.csv) et les motifs d’exclusion dans [les rejets](../data/cleaned/rejected_rows.csv). Les 234 lignes ne correspondent pas à 234 objets Odoo.
+Les 267 lignes brutes donnent 254 lignes conservées, dont 47 corrigées, 8 rejets et 5 doublons. Les corrections figurent dans [le journal détaillé](../data/cleaned/corrected_rows.csv) et les motifs d’exclusion dans [les rejets](../data/cleaned/rejected_rows.csv). Les 254 lignes ne correspondent pas à 254 objets Odoo.
 
-La filière MGSI (Management et Gouvernance des Systèmes d’Information) regroupe les trois membres du trinôme. Le module ERP est assuré dans cette filière par Pr. Basma SAAD. Les identifiants, courriels et créneaux sont fictifs. Aucune note personnelle n’a été générée.
+La filière MGSI (Management et Gouvernance des Systèmes d’Information) regroupe les trois membres du trinôme. Le programme de démonstration comprend six modules, dont cinq enseignements spécifiques (MOD-12 à MOD-16). Le module ERP est assuré dans cette filière par Pr. Basma SAAD. Les identifiants, courriels et créneaux sont fictifs. Aucune note personnelle n’a été générée.
 
 ## Résumés et droits
 

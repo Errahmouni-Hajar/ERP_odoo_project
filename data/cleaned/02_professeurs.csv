@@ -2,10 +2,10 @@ ID_Prof,Nom,Prenom,Email,Telephone,Modules_Enseignes
 PROF-01,El Amrani,Karim,k.elamrani@ensiasd.ac.ma,+212 6 61 12 34 56,"MOD-01, MOD-03"
 PROF-02,Bennani,Salma,s.bennani@ensiasd.ac.ma,+212 6 62 23 45 67,"MOD-02, MOD-04"
 PROF-03,Chraibi,Youssef,y.chraibi@ensiasd.ac.ma,+212 6 63 34 45 56,"MOD-05, MOD-11"
-PROF-04,Tazi,Nadia,n.tazi@ensiasd.ac.ma,+212 6 64 45 56 67,"MOD-06, MOD-09"
+PROF-04,Tazi,Nadia,n.tazi@ensiasd.ac.ma,+212 6 64 45 56 67,"MOD-06, MOD-09, MOD-12"
 PROF-05,Idrissi,Omar,o.idrissi@ensiasd.ac.ma,,"MOD-07, MOD-10"
-PROF-06,Fassi,Mouna,m.fassi@ensiasd.ac.ma,+212 6 66 67 78 89,MOD-08
-PROF-07,Ouazzani,Rachid,r.ouazzani@ensiasd.ac.ma,+212 6 67 78 89 90,"MOD-01, MOD-11"
-PROF-08,Alaoui,Hind,h.alaoui@ensiasd.ac.ma,+212 6 68 89 90 01,"MOD-02, MOD-05"
+PROF-06,Fassi,Mouna,m.fassi@ensiasd.ac.ma,+212 6 66 67 78 89,"MOD-08, MOD-14"
+PROF-07,Ouazzani,Rachid,r.ouazzani@ensiasd.ac.ma,+212 6 67 78 89 90,"MOD-01, MOD-11, MOD-13, MOD-16"
+PROF-08,Alaoui,Hind,h.alaoui@ensiasd.ac.ma,+212 6 68 89 90 01,"MOD-02, MOD-05, MOD-15"
 PROF-09,Kettani,Tariq,t.kettani@ensiasd.ac.ma,+212 6 69 90 01 12,"MOD-06, MOD-07"
 PROF-10,SAAD,Basma,prof10@example.invalid,,MOD-01
