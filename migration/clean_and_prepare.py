@@ -145,7 +145,7 @@ def main() -> None:
         prenom = clean_str(r["Prenom"]).title()
 
         filiere = clean_str(r["Filiere"]).upper()
-        if filiere not in {"SDIA", "SICS"}:
+        if filiere not in {"SDIA", "SICS", "MGSI"}:
             stats["01_etudiants"]["rejected"] += 1
             rejected.append({"source": "01_etudiants.xlsx", "row": r["_row_num"], "reason": f"Filiere manquante/invalide ({filiere}) pour {cne}"})
             continue
@@ -175,7 +175,9 @@ def main() -> None:
             rejected.append({"source": "02_professeurs.xlsx", "row": r["_row_num"], "reason": f"Doublon ID_Prof {pid}"})
             continue
         seen_prof.add(pid)
-        nom = clean_str(r["Nom"]).title()
+        nom = clean_str(r["Nom"])
+        if not nom.isupper():
+            nom = nom.title()
         prenom = clean_str(r["Prenom"]).title()
         email, _ = normalize_email(r["Email"])
         tel, _ = normalize_phone(r["Telephone"])

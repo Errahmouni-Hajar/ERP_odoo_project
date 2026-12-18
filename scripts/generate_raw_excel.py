@@ -50,12 +50,13 @@ def save_wb(filename: str, headers: list[str], rows: list[list]) -> Path:
 
 
 FILIERES = [
+    ("MGSI", "Management et Gouvernance des Systèmes d’Information"),
     ("SDIA", "Sciences des Données, Big Data & Intelligence Artificielle"),
     ("SICS", "Sécurité IT et Confiance Numérique"),
 ]
 
 MODULES = [
-    ("MOD-01", "Systèmes ERP & Progiciels de Gestion", "SDIA", 4, "S3"),
+    ("MOD-01", "Systèmes ERP & Progiciels de Gestion", "SDIA;MGSI", 4, "S3"),
     ("MOD-02", "Machine Learning Avancé", "SDIA", 5, "S3"),
     ("MOD-03", "Big Data & Architecture Distribuée", "SDIA", 4, "S3"),
     ("MOD-04", "Deep Learning & Vision par Ordinateur", "SDIA", 4, "S4"),
@@ -130,6 +131,11 @@ def generate_students() -> list[list]:
     dup = list(rows[12])
     dup[3] = dup[3].upper()
     rows.append(dup)  # near-duplicate of student 13
+    rows.extend([
+        ["MGSI-001", "Errahmouni", "Hajar", "mgsi001@example.invalid", "", "", "MGSI"],
+        ["MGSI-002", "Ait Jilali", "Youssef", "mgsi002@example.invalid", "", "", "MGSI"],
+        ["MGSI-003", "Elalaoui", "Youness", "mgsi003@example.invalid", "", "", "MGSI"],
+    ])
     return rows
 
 
@@ -139,6 +145,7 @@ def generate_professors() -> list[list]:
     rows[2][3] = "y.chraibi@ensiasd.ac.ma "  # trailing space
     rows[4][4] = ""  # missing phone
     rows.append(list(rows[0]))  # duplicate professor PROF-01
+    rows.append(["PROF-10", "SAAD", "Basma", "prof10@example.invalid", "", "MOD-01"])
     return rows
 
 
@@ -169,6 +176,7 @@ def generate_horaires() -> list[list]:
             rows.append([prof_id, f"{nom} {prenom}", mod, filiere, day, h_deb, h_fin, salle])
             idx += 1
     rows.append(["PROF-03", "Chraibi Youssef", "MOD-11", "SDIA", "Samedi", "08:30", "10:30", "Salle B2"])
+    rows.append(["PROF-10", "SAAD Basma", "MOD-01", "MGSI", "Lundi", "14:30", "16:30", "Salle A2"])
     # Inject noise: inconsistent time format and missing salle
     rows[1][5] = "10h45"
     rows[3][7] = ""
@@ -200,6 +208,7 @@ def generate_calendrier(kind: str) -> list[list]:
     rows[7][7] = "PROF-08, PROF-09"
     rows[8][7] = "PROF-09, PROF-01"
     rows[9][7] = "PROF-01, PROF-02"
+    rows.append(["MOD-01", MODULES[0][1], "MGSI", rows[0][3], "14:00", "16:00", "Salle A2", "PROF-10, PROF-03"])
     # Inject missing proctor
     rows[4][7] = ""
     return rows
@@ -210,7 +219,8 @@ def generate_notes(students: list[list]) -> list[list]:
     seen_cne = set()
     for stu in students:
         cne = stu[0]
-        if cne in seen_cne:
+        # No simulated grades for the named project team.
+        if cne.startswith("MGSI-") or cne in seen_cne:
             continue
         seen_cne.add(cne)
         fil = stu[6].strip().upper() if stu[6] else "SDIA"

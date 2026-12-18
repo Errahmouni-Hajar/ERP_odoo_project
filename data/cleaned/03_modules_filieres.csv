@@ -1,5 +1,6 @@
 Code_Module,Nom_Module,Code_Filiere,Nom_Filiere,Coefficient,Semestre
 MOD-01,Systèmes ERP & Progiciels de Gestion,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",4,S3
+MOD-01,Systèmes ERP & Progiciels de Gestion,MGSI,Management et Gouvernance des Systèmes d’Information,4,S3
 MOD-02,Machine Learning Avancé,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",5,S3
 MOD-03,Big Data & Architecture Distribuée,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",4,S3
 MOD-04,Deep Learning & Vision par Ordinateur,SDIA,"Sciences des Données, Big Data & Intelligence Artificielle",4,S4

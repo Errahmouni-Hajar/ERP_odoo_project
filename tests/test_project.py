@@ -29,7 +29,7 @@ class TestEnsiasdERP(unittest.TestCase):
         unique_mods = {m["Code_Module"] for m in mods}
         unique_fils = {m["Code_Filiere"] for m in mods}
         self.assertGreaterEqual(len(unique_mods), 10)
-        self.assertEqual(len(unique_fils), 2)
+        self.assertEqual(unique_fils, {"SDIA", "SICS", "MGSI"})
 
         # Ensure no duplicate CNEs remain
         cnes = [s["CNE"] for s in students]
@@ -128,7 +128,7 @@ class TestEnsiasdERP(unittest.TestCase):
 
         client = OdooClient("http://localhost:8069", "ensiasd_erp", "admin", "admin", dry_run=True)
         counts = run_import(client)
-        self.assertEqual(counts["filieres"], 2)
+        self.assertEqual(counts["filieres"], 3)
         self.assertGreaterEqual(counts["modules"], 10)
         self.assertGreaterEqual(counts["professeurs"], 8)
         self.assertGreaterEqual(counts["etudiants"], 30)
