@@ -8,7 +8,7 @@
             <tree decoration-success="state == 'published'" decoration-info="state == 'summarized'">
                 <field name="name"/>
                 <field name="module_id"/>
-                <field name="filiere_id"/>
+                <field name="filiere_ids" widget="many2many_tags"/>
                 <field name="professor_id"/>
                 <field name="ai_model_used"/>
                 <field name="state" widget="badge"/>
@@ -42,8 +42,8 @@
                     <group>
                         <group>
                             <field name="module_id"/>
-                            <field name="filiere_id"/>
-                            <field name="professor_id"/>
+                            <field name="filiere_ids" widget="many2many_tags"/>
+                            <field name="professor_id" domain="[('module_ids', 'in', [module_id])]"/>
                         </group>
                         <group>
                             <field name="attachment_file" filename="attachment_filename"/>
@@ -148,6 +148,25 @@
                 <field name="professor_id"/>
                 <field name="room"/>
             </tree>
+        </field>
+    </record>
+    <record id="view_module_list" model="ir.ui.view">
+        <field name="name">ensiasd.module.tree</field>
+        <field name="model">ensiasd.module</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/><field name="name"/>
+                <field name="filiere_ids" widget="many2many_tags"/>
+                <field name="semester"/><field name="coefficient"/>
+                <field name="professor_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_tracks_list" model="ir.ui.view">
+        <field name="name">ensiasd.filiere.tree</field>
+        <field name="model">ensiasd.filiere</field>
+        <field name="arch" type="xml">
+            <tree><field name="code"/><field name="name"/><field name="module_ids" widget="many2many_tags"/></tree>
         </field>
     </record>
 </odoo>

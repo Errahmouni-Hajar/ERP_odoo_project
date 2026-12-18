@@ -168,6 +168,7 @@ def generate_horaires() -> list[list]:
             filiere = "SDIA" if int(mod.split("-")[1]) <= 5 else "SICS"
             rows.append([prof_id, f"{nom} {prenom}", mod, filiere, day, h_deb, h_fin, salle])
             idx += 1
+    rows.append(["PROF-03", "Chraibi Youssef", "MOD-11", "SDIA", "Samedi", "08:30", "10:30", "Salle B2"])
     # Inject noise: inconsistent time format and missing salle
     rows[1][5] = "10h45"
     rows[3][7] = ""
@@ -192,6 +193,13 @@ def generate_calendrier(kind: str) -> list[list]:
         surveillant2 = PROFESSORS[(idx + 3) % len(PROFESSORS)][0]
         salle = salles[idx % len(salles)]
         rows.append([code, nom, fc, date_str, h_deb, h_fin, salle, f"{surveillant1}, {surveillant2}"])
+    # MOD-11 is taught to both tracks. Keep the two sittings separate.
+    rows.append([*rows[-1][:2], "SICS", rows[-1][3], "09:00", "11:00", "Salle B1", "PROF-02, PROF-05"])
+    rows[-2][4:6] = ["14:00", "16:00"]
+    rows[6][7] = "PROF-07, PROF-08"
+    rows[7][7] = "PROF-08, PROF-09"
+    rows[8][7] = "PROF-09, PROF-01"
+    rows[9][7] = "PROF-01, PROF-02"
     # Inject missing proctor
     rows[4][7] = ""
     return rows

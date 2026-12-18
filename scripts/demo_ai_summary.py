@@ -28,6 +28,11 @@ OUT_JSON = ROOT / "docs" / "evaluation_resumes_ia.json"
 # Comptes de démonstration. Les mots de passe ne sont pas versionnés : ils sont lus
 # dans les variables d'environnement ou dans le fichier .env local (voir .env.example).
 DEMO_PROF = {"login": "prof.elamrani", "password_env": "ENSIASD_PROF_PASSWORD", "prof_code": "PROF-01"}
+TEACHERS = {
+    "MOD-01": DEMO_PROF,
+    "MOD-05": {"login": "prof.chraibi", "password_env": "ENSIASD_NLP_PASSWORD", "prof_code": "PROF-03"},
+    "MOD-06": {"login": "prof.tazi", "password_env": "ENSIASD_SICS_PASSWORD", "prof_code": "PROF-04"},
+}
 DEMO_STUDENT = {"login": "etud.mansouri", "password_env": "ENSIASD_STUDENT_PASSWORD", "cne": "D13100137"}
 
 
@@ -83,7 +88,7 @@ def xmlid(admin: Odoo, full: str) -> int:
 
 def ensure_user(admin: Odoo, login: str, password: str, name: str, email: str, group_xmlid: str) -> int:
     groups = [xmlid(admin, "base.group_user"), xmlid(admin, group_xmlid)]
-    vals = {"name": name, "login": login, "email": email, "password": password, "groups_id": [(6, 0, groups)]}
+    vals = {"tz": "Africa/Casablanca", "name": name, "login": login, "email": email, "password": password, "groups_id": [(6, 0, groups)]}
     ids = admin("res.users", "search", [("login", "=", login)])
     if ids:
         admin("res.users", "write", ids, vals)
@@ -121,6 +126,8 @@ def main() -> None:
 
     admin = Odoo(a.url, a.db, a.admin_user, a.admin_password)
 
+    for account in [*TEACHERS.values(), DEMO_STUDENT]:
+        demo_password(account)
     # 1. Comptes Professeur / Étudiant reliés aux fiches métier
     prof = admin("ensiasd.professor", "search_read", [("code", "=", DEMO_PROF["prof_code"])], fields=["name", "email"])[0]
     stud = admin("ensiasd.student", "search_read", [("cne", "=", DEMO_STUDENT["cne"])], fields=["name", "email"])[0]
@@ -133,9 +140,16 @@ def main() -> None:
     print(f"Comptes : professeur={DEMO_PROF['login']} (uid {prof_uid}), étudiant={DEMO_STUDENT['login']} (uid {stud_uid})")
 
     # 2. Le professeur dépose les supports et génère les résumés
-    p = Odoo(a.url, a.db, DEMO_PROF["login"], demo_password(DEMO_PROF))
+    published_ids = set()
     results = []
     for fname, mod_code, title, publish, keywords in COURSES:
+        teacher = TEACHERS[mod_code]
+        prof = admin("ensiasd.professor", "search_read", [("code", "=", teacher["prof_code"])], fields=["name", "email"])[0]
+        if teacher != DEMO_PROF:
+            uid = ensure_user(admin, teacher["login"], demo_password(teacher), prof["name"], prof["email"],
+                              "ensiasd_scolarite_ai.group_ensiasd_professor")
+            admin("ensiasd.professor", "write", [prof["id"]], {"user_id": uid})
+        p = Odoo(a.url, a.db, teacher["login"], demo_password(teacher))
         raw = (COURSES_DIR / fname).read_bytes()
         mod_id = p("ensiasd.module", "search", [("code", "=", mod_code)])[0]
         vals = {
@@ -153,6 +167,7 @@ def main() -> None:
             mat_id = p("ensiasd.course.material", "create", vals)
         p("ensiasd.course.material", "action_generate_ai_summary", [mat_id])
         if publish:
+            published_ids.add(mat_id)
             p("ensiasd.course.material", "action_publish_summary", [mat_id])
         rec = p("ensiasd.course.material", "read", [mat_id], fields=["ai_summary", "ai_model_used", "state"])[0]
         ev = evaluate(raw.decode("utf-8"), rec["ai_summary"], keywords)
@@ -164,6 +179,7 @@ def main() -> None:
     # 3. Contrôle des droits côté étudiant
     s = Odoo(a.url, a.db, DEMO_STUDENT["login"], demo_password(DEMO_STUDENT))
     visible = s("ensiasd.course.material", "search_read", [], fields=["name", "state"])
+    assert {row["id"] for row in visible} == published_ids, visible
     own_grades = s("ensiasd.grade", "search_count", [])
     all_grades = admin("ensiasd.grade", "search_count", [])
     checks = {
@@ -173,10 +189,12 @@ def main() -> None:
         "notes_totales": all_grades,
     }
     try:
-        s("ensiasd.course.material", "write", [visible[0]["id"]], {"ai_summary": "modification interdite"})
+        s("ensiasd.course.material", "write", [visible[0]["id"]], {"name": visible[0]["name"]})
         checks["etudiant_peut_modifier"] = True
     except xmlrpc.client.Fault:
         checks["etudiant_peut_modifier"] = False
+    assert not checks["etudiant_peut_modifier"] and checks["etudiant_voit_uniquement_publies"]
+    assert own_grades == admin("ensiasd.grade", "search_count", [("student_id", "=", stud["id"])]) > 0
     print("Contrôles étudiant :", json.dumps(checks, ensure_ascii=False))
 
     OUT_JSON.write_text(json.dumps({"resumes": results, "controles_droits": checks}, ensure_ascii=False, indent=2),

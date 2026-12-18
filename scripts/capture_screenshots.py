@@ -22,7 +22,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "captures"
 sys.path.insert(0, str(ROOT / "scripts"))
-from demo_ai_summary import DEMO_PROF, DEMO_STUDENT, demo_password  # noqa: E402
+from demo_ai_summary import DEMO_PROF, DEMO_STUDENT, demo_password, Odoo  # noqa: E402
 
 A = "ensiasd_scolarite_ai."
 
@@ -78,6 +78,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:8069")
     a = ap.parse_args()
+    def support(account, code):
+        client = Odoo(a.url, "ensiasd_erp", account["login"], demo_password(account))
+        return client("ensiasd.course.material", "search", [("module_id.code", "=", code)])[0]
+    prof_id = support(DEMO_PROF, "MOD-01")
+    student_id = support(DEMO_STUDENT, "MOD-05")
     OUT.mkdir(parents=True, exist_ok=True)
 
     # Administration
@@ -100,7 +105,7 @@ def main() -> None:
     try:
         login(d, a.url, DEMO_PROF["login"], demo_password(DEMO_PROF))
         shot(d, a.url, f"action={A}action_ensiasd_materials", "08_prof_supports.png", ".o_list_view, .o_kanban_view")
-        shot(d, a.url, "model=ensiasd.course.material&id=3&view_type=form", "09_prof_resume_ia_formulaire.png", ".o_form_view")
+        shot(d, a.url, f"model=ensiasd.course.material&id={prof_id}&view_type=form", "09_prof_resume_ia_formulaire.png", ".o_form_view")
     finally:
         d.quit()
 
@@ -109,7 +114,7 @@ def main() -> None:
     try:
         login(d, a.url, DEMO_STUDENT["login"], demo_password(DEMO_STUDENT))
         shot(d, a.url, f"action={A}action_ensiasd_materials", "10_etudiant_resumes_publies.png", ".o_list_view, .o_kanban_view")
-        shot(d, a.url, "model=ensiasd.course.material&id=2&view_type=form", "11_etudiant_resume_detail.png", ".o_form_view")
+        shot(d, a.url, f"model=ensiasd.course.material&id={student_id}&view_type=form", "11_etudiant_resume_detail.png", ".o_form_view")
         shot(d, a.url, f"action={A}action_ensiasd_grades", "12_etudiant_ses_notes.png", ".o_list_view")
     finally:
         d.quit()

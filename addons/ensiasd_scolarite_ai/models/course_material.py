@@ -18,15 +18,17 @@ def _extract_text_from_binary(raw_bytes: bytes, filename: str) -> str:
     fname = (filename or "").lower()
     if fname.endswith(".pdf"):
         try:
-            from pypdf import PdfReader  # type: ignore
-
-            reader = PdfReader(io.BytesIO(raw_bytes))
-            return "\n".join(page.extract_text() or "" for page in reader.pages).strip()
-        except Exception:
-            # Lightweight fallback: extract ASCII/UTF-8 readable segments if pypdf is absent
-            decoded = raw_bytes.decode("latin-1", errors="ignore")
-            chunks = re.findall(r"[A-Za-zÀ-ÿ0-9 ,.;:!?'\-\(\)]{20,}", decoded)
-            return "\n".join(chunks[:200])
+            try:
+                from pypdf import PdfReader
+                return "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(raw_bytes)).pages).strip()
+            except ImportError:
+                from PyPDF2 import PdfFileReader
+                reader = PdfFileReader(io.BytesIO(raw_bytes), strict=False)
+                return "\n".join(reader.getPage(i).extractText() for i in range(reader.getNumPages())).strip()
+        except Exception as exc:
+            raise UserError("PDF illisible ou protégé. Fournissez une version texte.") from exc
+    if not fname.endswith((".txt", ".md")):
+        raise UserError("Utilisez un PDF, un fichier TXT ou Markdown.")
     return raw_bytes.decode("utf-8", errors="replace").strip()
 
 
@@ -66,10 +68,33 @@ def _split_paragraphs(text: str) -> list[list[str]]:
     return paragraphs
 
 
+def _textrank(sentences):
+    """Cosine similarity graph, PageRank with damping and dangling-node redistribution."""
+    n = len(sentences)
+    edges = [[] for _ in sentences]
+    for i, words in enumerate(sentences):
+        for j in range(i):
+            overlap = len(words & sentences[j])
+            if overlap:
+                weight = overlap / (len(words) * len(sentences[j])) ** 0.5
+                edges[i].append((j, weight))
+                edges[j].append((i, weight))
+    totals = [sum(w for _, w in row) for row in edges]
+    scores = [1 / n] * n
+    for _ in range(30):
+        dangling = sum(scores[i] for i in range(n) if not totals[i])
+        base = (0.15 + 0.85 * dangling) / n
+        updated = [base + 0.85 * sum(scores[j] * w / totals[j] for j, w in row) for row in edges]
+        if sum(abs(a - b) for a, b in zip(scores, updated)) < 1e-6:
+            return updated
+        scores = updated
+    return scores
+
+
 def _extractive_fallback_summary(text: str, max_sentences: int | None = None) -> str:
     """Résumé extractif déterministe (méthode d'Edmundson) utilisé sans clé d'API LLM.
 
-    Score d'une phrase = fréquence des mots pleins (TF) + bonus termes techniques rares
+    Score d'une phrase = 45 % TextRank + 55 % fréquence des mots pleins (TF) + bonus termes techniques rares
     + bonus de position (1re phrase du paragraphe) + mots-indices (« À retenir »).
     La sélection garde la meilleure phrase de chaque paragraphe pour couvrir tout le cours.
     """
@@ -98,9 +123,11 @@ def _extractive_fallback_summary(text: str, max_sentences: int | None = None) ->
             "bonus": min(0.15 * len(rare_terms), 0.45) + (0.2 if s_idx == 0 else 0.0),
             "cue": bool(_CUE_RE.search(sent)),
         })
+    ranks = _textrank([set(content_words(item["text"])) for item in scored])
+    max_rank = max(ranks)
     max_tf = max(item["tf"] for item in scored) or 1.0
     for item in scored:
-        item["score"] = item["tf"] / max_tf + item["bonus"]
+        item["score"] = 0.55 * item["tf"] / max_tf + 0.45 * ranks[item["order"]] / max_rank + item["bonus"]
 
     chosen = {item["order"] for item in scored if item["cue"]}
     # 1) meilleure phrase de chaque paragraphe (couverture), par score décroissant
@@ -180,7 +207,7 @@ def summarize_course_text(text: str, module_name: str, title: str) -> tuple[str,
         except (urllib.error.URLError, KeyError, IndexError, TimeoutError):
             pass
 
-    return _extractive_fallback_summary(trimmed), "Extractif Local (Edmundson TF + indices)"
+    return _extractive_fallback_summary(trimmed), "TextRank local + fréquence et indices"
 
 
 class EnsiasdCourseMaterial(models.Model):
@@ -191,7 +218,7 @@ class EnsiasdCourseMaterial(models.Model):
 
     name = fields.Char(string="Titre du chapitre / support", required=True, tracking=True)
     module_id = fields.Many2one("ensiasd.module", string="Module", required=True, tracking=True)
-    filiere_id = fields.Many2one(related="module_id.filiere_id", string="Filière", store=True)
+    filiere_ids = fields.Many2many(related="module_id.filiere_ids", string="Filières")
     professor_id = fields.Many2one("ensiasd.professor", string="Professeur", required=True, tracking=True)
     attachment_file = fields.Binary(string="Fichier support (PDF / TXT)")
     attachment_filename = fields.Char(string="Nom du fichier")
@@ -207,6 +234,25 @@ class EnsiasdCourseMaterial(models.Model):
         tracking=True,
     )
 
+    @api.constrains("professor_id", "module_id")
+    def _check_author(self):
+        for rec in self:
+            if rec.professor_id not in rec.module_id.professor_ids:
+                raise UserError("Choisissez un professeur affecté au module.")
+            if not self.env.user.has_group("ensiasd_scolarite_ai.group_ensiasd_admin") and rec.professor_id.user_id != self.env.user:
+                raise UserError("Vous ne pouvez gérer que vos propres supports.")
+
+    def write(self, vals):
+        if {"raw_text", "attachment_file", "attachment_filename", "module_id"} & vals.keys():
+            vals = dict(vals, state="draft", ai_summary=False, ai_model_used=False, summary_generated_at=False)
+        return super().write(vals)
+
+    @api.constrains("state", "ai_summary", "summary_generated_at")
+    def _check_publication(self):
+        for rec in self:
+            if rec.state != "draft" and not (rec.summary_generated_at and (rec.ai_summary or "").strip()):
+                raise UserError("Générez un résumé avant de le publier.")
+
     def _get_source_text(self) -> str:
         self.ensure_one()
         if self.raw_text and self.raw_text.strip():
@@ -218,6 +264,8 @@ class EnsiasdCourseMaterial(models.Model):
 
     def action_generate_ai_summary(self):
         """Action bouton Odoo : extrait le texte du support et génère le résumé IA."""
+        self.check_access_rights("write")
+        self.check_access_rule("write")
         for rec in self:
             source_text = rec._get_source_text()
             if not source_text or len(source_text) < 30:

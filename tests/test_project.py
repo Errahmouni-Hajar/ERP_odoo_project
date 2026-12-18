@@ -85,6 +85,44 @@ class TestEnsiasdERP(unittest.TestCase):
         self.assertIn("•", summary)
         self.assertTrue(bool(model_used))
 
+    def test_quality_accounting(self):
+        import json
+        from migration.import_to_odoo import load_csv
+        stats = json.loads((BASE_DIR / "data/cleaned/quality_report.json").read_text(encoding="utf8"))["stats"]
+        for name, counts in stats.items():
+            with self.subTest(name=name):
+                self.assertTrue((BASE_DIR / "data/raw" / (name + ".xlsx")).exists())
+                self.assertEqual(len(load_csv(name + ".csv")), counts["kept"])
+                rejected = [r for r in load_csv("rejected_rows.csv") if r["source"] == name + ".xlsx"]
+                self.assertEqual(counts["total_raw"], counts["kept"] + len(rejected))
+                self.assertEqual(len(rejected), counts["rejected"] + counts["duplicates_removed"])
+                fixes = [r for r in load_csv("corrected_rows.csv") if r["source"] == name + ".xlsx"]
+                self.assertEqual(counts["corrected"], len(fixes))
+
+    def test_planning(self):
+        from itertools import combinations
+        from migration.import_to_odoo import load_csv
+        catalog = {(r["Code_Module"], r["Code_Filiere"]) for r in load_csv("03_modules_filieres.csv")}
+        teachers = {r["ID_Prof"]: r["Modules_Enseignes"].split(", ") for r in load_csv("02_professeurs.csv")}
+        for name in ["04_horaires_enseignement", "05_calendrier_controles", "06_calendrier_examens"]:
+            rows = load_csv(name + ".csv")
+            self.assertEqual(catalog, {(r["Code_Module"], r["Filiere"]) for r in rows})
+            for r in rows:
+                self.assertLess(r["Heure_Debut"], r["Heure_Fin"])
+                if "Jour" in r:
+                    self.assertIn(r["Code_Module"], teachers[r["ID_Prof"]])
+                    r["people"] = {r["ID_Prof"]}
+                else:
+                    r["people"] = set(r["Surveillants"].split(", "))
+                    self.assertTrue(r["people"] and r["people"] <= teachers.keys())
+            for a, b in combinations(rows, 2):
+                if a.get("Date", a.get("Jour")) != b.get("Date", b.get("Jour")):
+                    continue
+                if a["Heure_Debut"] < b["Heure_Fin"] and b["Heure_Debut"] < a["Heure_Fin"]:
+                    self.assertNotEqual(a["Filiere"], b["Filiere"])
+                    self.assertNotEqual(a["Salle"], b["Salle"])
+                    self.assertFalse(a["people"] & b["people"])
+
     def test_06_import_dry_run(self):
         from migration.import_to_odoo import OdooClient, run_import
 

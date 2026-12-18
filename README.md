@@ -13,9 +13,16 @@ Solution complète pour le projet de fin de module ERP : remplacement des 7 fich
 - `tests/test_project.py` : Suite de tests automatisés.
 - `docs/Rapport_Projet_ERP_ENSIASD.pdf` : Rapport complet du projet (généré via `scripts/build_report_pdf.py`).
 
+## Validation et captures
+
+Voir [la grille de conformité et la recette](docs/CONFORMITE.md) pour la mise à niveau, les résultats et les écrans à fournir.
+Les captures et rapports historiques ne reflètent pas cette révision. Le scénario de démo utilise trois enseignants et un étudiant.
+
 ## Commandes rapides
 
 ```powershell
+python -m pip install -r requirements.txt
+
 # 1. Générer les 7 fichiers Excel bruités
 python scripts\generate_raw_excel.py
 
@@ -26,10 +33,12 @@ python migration\clean_and_prepare.py
 python -m unittest discover -s tests -v
 
 # 4. Démarrer Odoo 17 + PostgreSQL (nécessite Docker Desktop lancé)
-docker compose up -d
+docker compose up -d db
 
 # 5. Créer la base 'ensiasd_erp' et installer le module
 docker compose run --rm odoo odoo -d ensiasd_erp -i ensiasd_scolarite_ai --without-demo=all --stop-after-init
+docker compose up -d odoo
+# Attendre que http://localhost:8069 réponde.
 
 # 6. Importer les données nettoyées dans Odoo
 python migration\import_to_odoo.py --url http://localhost:8069 --db ensiasd_erp --user admin --password admin
@@ -38,7 +47,7 @@ python migration\import_to_odoo.py --url http://localhost:8069 --db ensiasd_erp 
 #    (copier .env.example en .env et choisir les mots de passe des comptes de démo)
 python scripts\demo_ai_summary.py
 python scripts\capture_screenshots.py
-python scripts\build_report_pdf.py
+# Le générateur historique ne doit pas servir à la remise finale.
 ```
 
 ## Livrables

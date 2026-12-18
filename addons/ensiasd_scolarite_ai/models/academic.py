@@ -9,7 +9,7 @@ class EnsiasdFiliere(models.Model):
 
     code = fields.Char(string="Code", required=True)
     name = fields.Char(string="Intitulé de la filière", required=True)
-    module_ids = fields.One2many("ensiasd.module", "filiere_id", string="Modules")
+    module_ids = fields.Many2many("ensiasd.module", "ensiasd_module_track_rel", "track_id", "module_id", string="Modules")
     student_ids = fields.One2many("ensiasd.student", "filiere_id", string="Étudiants")
 
     _sql_constraints = [
@@ -24,7 +24,8 @@ class EnsiasdModule(models.Model):
 
     code = fields.Char(string="Code Module", required=True)
     name = fields.Char(string="Intitulé", required=True)
-    filiere_id = fields.Many2one("ensiasd.filiere", string="Filière", required=True)
+    filiere_ids = fields.Many2many("ensiasd.filiere", "ensiasd_module_track_rel", "module_id", "track_id",
+                                   string="Filières", required=True)
     coefficient = fields.Integer(string="Coefficient", default=3)
     semester = fields.Selection(
         [("S1", "S1"), ("S2", "S2"), ("S3", "S3"), ("S4", "S4"), ("S5", "S5"), ("S6", "S6")],
@@ -145,6 +146,15 @@ class EnsiasdGrade(models.Model):
     _sql_constraints = [
         ("student_module_unique", "unique(student_id, module_id)", "Une seule note par étudiant et par module."),
     ]
+
+    @api.constrains("student_id", "module_id")
+    def _check_enrolment(self):
+        for grade in self:
+            if grade.student_id.filiere_id not in grade.module_id.filiere_ids:
+                raise ValidationError("Ce module ne fait pas partie de la filière de l’étudiant.")
+            if not self.env.user.has_group("ensiasd_scolarite_ai.group_ensiasd_admin"):
+                if self.env.user not in grade.module_id.professor_ids.user_id:
+                    raise ValidationError("Seul un enseignant affecté au module peut saisir ses notes.")
 
     @api.constrains("note_cc", "note_examen")
     def _check_grades_range(self):

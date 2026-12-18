@@ -116,6 +116,18 @@ def main() -> None:
     def init_stat(name: str, total: int) -> None:
         stats[name] = {"total_raw": total, "kept": 0, "corrected": 0, "rejected": 0, "duplicates_removed": 0}
 
+    corrections = []
+
+    def trace(source, original, cleaned):
+        changes = []
+        for key, value in cleaned.items():
+            raw = original[key]
+            if raw == value or (raw is None and value == ""):
+                continue
+            changes.append(f"{key}: {raw if raw is not None else 'vide'} → {value if value != '' else 'vide'}")
+        if changes:
+            corrections.append({"source": source + ".xlsx", "row": original["_row_num"], "changes": " | ".join(changes)})
+
     # 1. Etudiants
     _, raw_students = read_xlsx("01_etudiants.xlsx")
     init_stat("01_etudiants", len(raw_students))
@@ -129,34 +141,26 @@ def main() -> None:
             continue
         seen_cne.add(cne)
 
-        corrected = False
         nom = clean_str(r["Nom"]).title()
         prenom = clean_str(r["Prenom"]).title()
-        if nom != str(r["Nom"] or "") or prenom != str(r["Prenom"] or ""):
-            corrected = True
 
         filiere = clean_str(r["Filiere"]).upper()
-        if filiere != str(r["Filiere"] or ""):
-            corrected = True
         if filiere not in {"SDIA", "SICS"}:
             stats["01_etudiants"]["rejected"] += 1
             rejected.append({"source": "01_etudiants.xlsx", "row": r["_row_num"], "reason": f"Filiere manquante/invalide ({filiere}) pour {cne}"})
             continue
 
         fallback_email = f"{prenom.lower()}.{nom.lower().replace(' ', '')}@etu.ensiasd.ac.ma"
-        email, em_corr = normalize_email(r["Email"], fallback_email)
-        tel, tel_corr = normalize_phone(r["Telephone"])
-        dob, dob_corr = normalize_date(r["Date_Naissance"])
-        if em_corr or tel_corr or dob_corr:
-            corrected = True
+        email, _ = normalize_email(r["Email"], fallback_email)
+        tel, _ = normalize_phone(r["Telephone"])
+        dob, _ = normalize_date(r["Date_Naissance"])
 
-        if corrected:
-            stats["01_etudiants"]["corrected"] += 1
         stats["01_etudiants"]["kept"] += 1
         clean_students.append({
             "CNE": cne, "Nom": nom, "Prenom": prenom, "Email": email,
             "Telephone": tel, "Date_Naissance": dob, "Filiere": filiere,
         })
+        trace("01_etudiants", r, clean_students[-1])
     write_csv("01_etudiants.csv", ["CNE", "Nom", "Prenom", "Email", "Telephone", "Date_Naissance", "Filiere"], clean_students)
 
     # 2. Professeurs
@@ -173,16 +177,15 @@ def main() -> None:
         seen_prof.add(pid)
         nom = clean_str(r["Nom"]).title()
         prenom = clean_str(r["Prenom"]).title()
-        email, em_corr = normalize_email(r["Email"])
-        tel, tel_corr = normalize_phone(r["Telephone"])
+        email, _ = normalize_email(r["Email"])
+        tel, _ = normalize_phone(r["Telephone"])
         mods = ", ".join(m.strip().upper() for m in clean_str(r["Modules_Enseignes"]).split(",") if m.strip())
-        if em_corr or tel_corr or clean_str(r["Email"]) != str(r["Email"] or ""):
-            stats["02_professeurs"]["corrected"] += 1
         stats["02_professeurs"]["kept"] += 1
         clean_profs.append({
             "ID_Prof": pid, "Nom": nom, "Prenom": prenom,
             "Email": email, "Telephone": tel, "Modules_Enseignes": mods,
         })
+        trace("02_professeurs", r, clean_profs[-1])
     write_csv("02_professeurs.csv", ["ID_Prof", "Nom", "Prenom", "Email", "Telephone", "Modules_Enseignes"], clean_profs)
 
     # 3. Modules et filieres
@@ -207,13 +210,12 @@ def main() -> None:
             rejected.append({"source": "03_modules_filieres.xlsx", "row": r["_row_num"], "reason": f"Doublon module/filiere {key}"})
             continue
         seen_mod_fil.add(key)
-        if fc != str(r["Code_Filiere"] or ""):
-            stats["03_modules_filieres"]["corrected"] += 1
         stats["03_modules_filieres"]["kept"] += 1
         clean_mods.append({
             "Code_Module": code, "Nom_Module": nom, "Code_Filiere": fc,
             "Nom_Filiere": nf, "Coefficient": int(coef), "Semestre": sem,
         })
+        trace("03_modules_filieres", r, clean_mods[-1])
     write_csv("03_modules_filieres.csv", ["Code_Module", "Nom_Module", "Code_Filiere", "Nom_Filiere", "Coefficient", "Semestre"], clean_mods)
 
     # 4. Horaires
@@ -221,11 +223,9 @@ def main() -> None:
     init_stat("04_horaires_enseignement", len(raw_hor))
     clean_hor = []
     for r in raw_hor:
-        hd, hd_c = normalize_time(r["Heure_Debut"])
-        hf, hf_c = normalize_time(r["Heure_Fin"])
-        salle = clean_str(r["Salle"]) or "Salle A1 (A assigner)"
-        if hd_c or hf_c or not clean_str(r["Salle"]):
-            stats["04_horaires_enseignement"]["corrected"] += 1
+        hd, _ = normalize_time(r["Heure_Debut"])
+        hf, _ = normalize_time(r["Heure_Fin"])
+        salle = clean_str(r["Salle"]) or "Salle A1"
         stats["04_horaires_enseignement"]["kept"] += 1
         clean_hor.append({
             "ID_Prof": clean_str(r["ID_Prof"]).upper(),
@@ -235,6 +235,7 @@ def main() -> None:
             "Jour": clean_str(r["Jour"]).title(),
             "Heure_Debut": hd, "Heure_Fin": hf, "Salle": salle,
         })
+        trace("04_horaires_enseignement", r, clean_hor[-1])
     write_csv("04_horaires_enseignement.csv", ["ID_Prof", "Nom_Prof", "Code_Module", "Filiere", "Jour", "Heure_Debut", "Heure_Fin", "Salle"], clean_hor)
 
     # 5 & 6. Calendriers controles & examens
@@ -243,12 +244,20 @@ def main() -> None:
         init_stat(key_name, len(raw_cal))
         clean_cal = []
         for r in raw_cal:
-            dt, dt_c = normalize_date(r["Date"])
-            hd, hd_c = normalize_time(r["Heure_Debut"])
-            hf, hf_c = normalize_time(r["Heure_Fin"])
-            surv = clean_str(r["Surveillants"]) or "A désigner"
-            if dt_c or hd_c or hf_c or not clean_str(r["Surveillants"]):
-                stats[key_name]["corrected"] += 1
+            dt, _ = normalize_date(r["Date"])
+            hd, _ = normalize_time(r["Heure_Debut"])
+            hf, _ = normalize_time(r["Heure_Fin"])
+            # Allocation déterministe des surveillants libres du jeu de démonstration.
+            occupied = {p.strip() for other in raw_cal if normalize_date(other["Date"])[0] == dt
+                        and normalize_time(other["Heure_Debut"])[0] < hf
+                        and normalize_time(other["Heure_Fin"])[0] > hd
+                        for p in clean_str(other["Surveillants"]).split(",")}
+            occupied.update(p.strip() for other in clean_cal if other["Date"] == dt
+                            and other["Heure_Debut"] < hf and other["Heure_Fin"] > hd
+                            for p in other["Surveillants"].split(","))
+            surv = clean_str(r["Surveillants"]) or ", ".join(sorted(seen_prof - occupied)[:2])
+            if not surv or not {p.strip() for p in surv.split(",")} <= seen_prof:
+                raise ValueError(f"Surveillance à vérifier : {key_name} ligne {r['_row_num']}")
             stats[key_name]["kept"] += 1
             clean_cal.append({
                 "Code_Module": clean_str(r["Code_Module"]).upper(),
@@ -257,6 +266,7 @@ def main() -> None:
                 "Date": dt, "Heure_Debut": hd, "Heure_Fin": hf,
                 "Salle": clean_str(r["Salle"]), "Surveillants": surv,
             })
+            trace(key_name, r, clean_cal[-1])
         write_csv(f"{key_name}.csv", ["Code_Module", "Nom_Module", "Filiere", "Date", "Heure_Debut", "Heure_Fin", "Salle", "Surveillants"], clean_cal)
 
     # 7. Notes
@@ -264,7 +274,7 @@ def main() -> None:
     init_stat("07_notes", len(raw_notes))
     seen_note = set()
     clean_notes = []
-    valid_cnes = {s["CNE"] for s in clean_students}
+    valid_cnes = {s["CNE"]: s["Filiere"] for s in clean_students}
     for r in raw_notes:
         cne = clean_str(r["CNE"]).upper()
         mod = clean_str(r["Code_Module"]).upper()
@@ -273,28 +283,35 @@ def main() -> None:
             stats["07_notes"]["rejected"] += 1
             rejected.append({"source": "07_notes.xlsx", "row": r["_row_num"], "reason": f"CNE {cne} absent/rejeté"})
             continue
+        if valid_cnes[cne] != fil or (mod, fil) not in seen_mod_fil:
+            stats["07_notes"]["rejected"] += 1
+            rejected.append({"source": "07_notes.xlsx", "row": r["_row_num"], "reason": "Incohérence étudiant/module/filière"})
+            continue
         if (cne, mod) in seen_note:
             stats["07_notes"]["duplicates_removed"] += 1
             rejected.append({"source": "07_notes.xlsx", "row": r["_row_num"], "reason": f"Doublon note ({cne}, {mod})"})
             continue
-        seen_note.add((cne, mod))
 
-        cc, cc_c = parse_float(r["Note_CC"])
-        ex, ex_c = parse_float(r["Note_Examen"])
+
+        cc, _ = parse_float(r["Note_CC"])
+        ex, _ = parse_float(r["Note_Examen"])
         if cc is None or ex is None or not (0 <= cc <= 20) or not (0 <= ex <= 20):
             stats["07_notes"]["rejected"] += 1
             rejected.append({"source": "07_notes.xlsx", "row": r["_row_num"], "reason": f"Note invalide ou manquante (CC={r['Note_CC']}, Ex={r['Note_Examen']})"})
             continue
+        seen_note.add((cne, mod))
         final = round(0.4 * cc + 0.6 * ex, 2)
-        if cc_c or ex_c:
-            stats["07_notes"]["corrected"] += 1
         stats["07_notes"]["kept"] += 1
         clean_notes.append({
             "CNE": cne, "Code_Module": mod, "Filiere": fil,
             "Note_CC": cc, "Note_Examen": ex, "Note_Finale": final,
         })
+        trace("07_notes", r, clean_notes[-1])
     write_csv("07_notes.csv", ["CNE", "Code_Module", "Filiere", "Note_CC", "Note_Examen", "Note_Finale"], clean_notes)
 
+    write_csv("corrected_rows.csv", ["source", "row", "changes"], corrections)
+    for key, metrics in stats.items():
+        metrics["corrected"] = sum(change["source"] == key + ".xlsx" for change in corrections)
     # Save rejected rows & quality reports
     write_csv("rejected_rows.csv", ["source", "row", "reason"], rejected)
     with open(CLEAN_DIR / "quality_report.json", "w", encoding="utf-8") as f:
@@ -310,7 +327,7 @@ def main() -> None:
         md_lines.append(
             f"| {name} | {s['total_raw']} | {s['kept']} | {s['corrected']} | {s['rejected']} | {s['duplicates_removed']} |"
         )
-    md_lines.append("")
+    md_lines.append("\nDétail des corrections par ligne dans `data/cleaned/corrected_rows.csv`.")
     md_lines.append(f"**Total lignes rejetées / doublons isolés :** {len(rejected)} (voir `data/cleaned/rejected_rows.csv`).")
     (CLEAN_DIR / "quality_report.md").write_text("\n".join(md_lines), encoding="utf-8")
     print("\n".join(md_lines))

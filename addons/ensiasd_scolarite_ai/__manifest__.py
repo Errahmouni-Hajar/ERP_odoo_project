@@ -1,6 +1,6 @@
 {
     "name": "ENSIASD Scolarité & Résumé IA",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.1.0",
     "category": "Education",
     "summary": "Gestion centralisée de la scolarité ENSIASD Taroudant avec résumé de cours par IA",
     "description": """

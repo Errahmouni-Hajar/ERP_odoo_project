@@ -10,7 +10,7 @@ access_professor_admin,ensiasd.professor.admin,model_ensiasd_professor,group_ens
 access_schedule_student,ensiasd.schedule.student,model_ensiasd_schedule,group_ensiasd_student,1,0,0,0
 access_schedule_admin,ensiasd.schedule.admin,model_ensiasd_schedule,group_ensiasd_admin,1,1,1,1
 access_exam_student,ensiasd.exam.student,model_ensiasd_exam,group_ensiasd_student,1,0,0,0
-access_exam_prof,ensiasd.exam.prof,model_ensiasd_exam,group_ensiasd_professor,1,1,0,0
+access_exam_prof,ensiasd.exam.prof,model_ensiasd_exam,group_ensiasd_professor,1,0,0,0
 access_exam_admin,ensiasd.exam.admin,model_ensiasd_exam,group_ensiasd_admin,1,1,1,1
 access_grade_student,ensiasd.grade.student,model_ensiasd_grade,group_ensiasd_student,1,0,0,0
 access_grade_prof,ensiasd.grade.prof,model_ensiasd_grade,group_ensiasd_professor,1,1,1,0

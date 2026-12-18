@@ -22,22 +22,22 @@
       "duplicates_removed": 1
     },
     "04_horaires_enseignement": {
-      "total_raw": 17,
-      "kept": 17,
+      "total_raw": 18,
+      "kept": 18,
       "corrected": 2,
       "rejected": 0,
       "duplicates_removed": 0
     },
     "05_calendrier_controles": {
-      "total_raw": 11,
-      "kept": 11,
+      "total_raw": 12,
+      "kept": 12,
       "corrected": 2,
       "rejected": 0,
       "duplicates_removed": 0
     },
     "06_calendrier_examens": {
-      "total_raw": 11,
-      "kept": 11,
+      "total_raw": 12,
+      "kept": 12,
       "corrected": 2,
       "rejected": 0,
       "duplicates_removed": 0

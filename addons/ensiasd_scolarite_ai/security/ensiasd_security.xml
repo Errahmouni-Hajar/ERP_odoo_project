@@ -28,7 +28,7 @@
         <field name="name">Étudiant : voir uniquement les résumés publiés</field>
         <field name="model_id" ref="model_ensiasd_course_material"/>
         <field name="groups" eval="[(4, ref('group_ensiasd_student'))]"/>
-        <field name="domain_force">[('state', '=', 'published')]</field>
+        <field name="domain_force">[('state', '=', 'published'), ('filiere_ids.student_ids.user_id', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -39,7 +39,7 @@
         <field name="name">Professeur : gérer ses propres supports de cours</field>
         <field name="model_id" ref="model_ensiasd_course_material"/>
         <field name="groups" eval="[(4, ref('group_ensiasd_professor'))]"/>
-        <field name="domain_force">['|', ('professor_id.user_id', '=', user.id), ('state', '=', 'published')]</field>
+        <field name="domain_force">[('professor_id.user_id', '=', user.id)]</field>
     </record>
 
     <record id="rule_student_own_grades" model="ir.rule">
@@ -47,6 +47,9 @@
         <field name="model_id" ref="model_ensiasd_grade"/>
         <field name="groups" eval="[(4, ref('group_ensiasd_student'))]"/>
         <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
 
     <!-- Administration : accès complet (les règles étudiant/professeur héritées sont combinées en OU) -->
@@ -60,6 +63,60 @@
     <record id="rule_admin_all_grades" model="ir.rule">
         <field name="name">Administration : toutes les notes</field>
         <field name="model_id" ref="model_ensiasd_grade"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_grade_teacher" model="ir.rule">
+        <field name="name">ENSIASD / grade_teacher</field>
+        <field name="model_id" ref="model_ensiasd_grade"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_professor'))]"/>
+        <field name="domain_force">[('module_id.professor_ids.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_student_self" model="ir.rule">
+        <field name="name">ENSIASD / student_self</field>
+        <field name="model_id" ref="model_ensiasd_student"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_student'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_student_staff" model="ir.rule">
+        <field name="name">ENSIASD / student_staff</field>
+        <field name="model_id" ref="model_ensiasd_student"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_professor'))]"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+    <record id="rule_exam_teacher" model="ir.rule">
+        <field name="name">ENSIASD / exam_teacher</field>
+        <field name="model_id" ref="model_ensiasd_exam"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_professor'))]"/>
+        <field name="domain_force">[('proctor_ids.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_exam_admin" model="ir.rule">
+        <field name="name">ENSIASD / exam_admin</field>
+        <field name="model_id" ref="model_ensiasd_exam"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_admin'))]"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+    <record id="rule_exam_student" model="ir.rule">
+        <field name="name">ENSIASD / exam / student</field>
+        <field name="model_id" ref="model_ensiasd_exam"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_student'))]"/>
+        <field name="domain_force">[('filiere_id.student_ids.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_schedule_student" model="ir.rule">
+        <field name="name">ENSIASD / schedule / student</field>
+        <field name="model_id" ref="model_ensiasd_schedule"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_student'))]"/>
+        <field name="domain_force">[('filiere_id.student_ids.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_schedule_professor" model="ir.rule">
+        <field name="name">ENSIASD / schedule / professor</field>
+        <field name="model_id" ref="model_ensiasd_schedule"/>
+        <field name="groups" eval="[(4, ref('group_ensiasd_professor'))]"/>
+        <field name="domain_force">[('professor_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_schedule_admin" model="ir.rule">
+        <field name="name">ENSIASD / schedule / admin</field>
+        <field name="model_id" ref="model_ensiasd_schedule"/>
         <field name="groups" eval="[(4, ref('group_ensiasd_admin'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
