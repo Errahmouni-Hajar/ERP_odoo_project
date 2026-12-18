@@ -1,6 +1,6 @@
 # ENSIASD Taroudant — conformité à Projets.pdf
 
-La révision locale 17.0.1.1.0 couvre les deux pages de l’énoncé. La recette porte sur la base de démonstration ensiasd_erp. Les résultats décrivent des données fictives. Le rapport et les captures historiques sont antérieurs à cette version.
+La révision locale 17.0.1.2.0 couvre les deux pages de l’énoncé. La recette porte sur la base de démonstration ensiasd_erp. Les résultats décrivent des données fictives. Le rapport et les captures historiques sont antérieurs à cette version.
 
 ## Cadrage et conception
 
@@ -37,7 +37,7 @@ Le moteur local évite une clé payante et l’envoi des cours à un service ext
 
 Le comptage lexical retrouve 16 notions sur 17 et 12 sur 17 sans la rubrique finale. Le mot « extractif » manque dans le deuxième résumé. Le corpus passe de 899 à 487 mots, soit une réduction de 45,8 %. La présence des termes ne mesure ni la fidélité complète ni la compréhension. Les API externes n’ont pas été testées. Voir [les sorties de la recette](evaluation_resumes_ia.json).
 
-Les huit tests Python ont réussi. La recette Odoo a contrôlé les vues liste et formulaire des trois rôles, la saisie du professeur, le refus pour les autres modules, les bornes des notes, la lecture des trois notes personnelles et le refus d’écriture étudiant. Un essai transactionnel a publié le cours SICS et confirmé qu’il restait invisible au compte SDIA. Le remplacement d’une pièce jointe PDF a remis la fiche en brouillon avant régénération et republication. Les écritures de test ont été annulées. Les vues ont été chargées côté serveur. Leur présentation visuelle reste à vérifier sur les nouvelles captures.
+Les huit tests Python ont réussi. La recette Odoo a contrôlé les vues liste et formulaire des trois rôles, la saisie du professeur, le refus pour les autres modules, les bornes des notes, la lecture des trois notes personnelles et le refus d’écriture étudiant. Un essai transactionnel a publié le cours SICS et confirmé qu’il restait invisible au compte SDIA. Le remplacement d’une pièce jointe PDF a remis la fiche en brouillon avant régénération et republication. Les écritures de test ont été annulées. Les vues ont été chargées côté serveur. Les captures du rapport ont été renouvelées dans Opera avec le logo ENSIASD.
 
 ## Reproduire la recette
 
@@ -63,16 +63,6 @@ Limiter le prototype à la démonstration locale. Avant un pilote, remplacer les
 
 Prévoir 2 h pour la scolarité sur les imports et les rejets, 1 h 30 pour les enseignants sur la saisie et la relecture, puis 45 min pour les étudiants sur la consultation. Les exports facilitent la transition depuis Excel. Un référent recueille les difficultés. La publication manuelle répond au risque de diffusion d’une synthèse erronée.
 
-## Captures à fournir et emplacement prévu
+## Rapport et illustrations
 
-| Section du futur rapport | Écran demandé |
-|---|---|
-| Conception | 01 Modules avec les deux filières de MOD-11 |
-| Paramétrage | 02 Contacts, 03 Employés, 04 Calendrier en novembre 2026 ou janvier 2027 |
-| Migration et données | 05 Étudiants, 06 Professeurs avec modules |
-| Planning | 07 Emplois du temps, 08 Contrôles et examens avec surveillants |
-| Résultats | 09 Notes avec les deux composantes, la moyenne et le statut |
-| Module personnalisé | 10 Fiche professeur avec pièce jointe, 11 résumé généré avant publication, 12 liste administration avec deux fiches publiées et une générée |
-| Recette étudiant | 13 Liste des deux publications, 14 détail du résumé, 15 les trois notes personnelles |
-
-Pour le brouillon généré, utiliser prof.tazi. Pour la fiche publiée, utiliser prof.elamrani. Le compte étudiant est etud.mansouri. Ne pas montrer les mots de passe. Le PDF final devra conserver la limite de 25 pages, les noms et contributions du trinôme, la durée de 15 jours et un lien vers la révision effectivement publiée du [dépôt](https://github.com/drewcanflyy/erp-odoo). La remise sur Classroom reste distincte de la recette.
+Le [rapport final](Rapport_Projet_ERP_ENSIASD.pdf) comprend 25 pages. Les pages 13 à 20 rassemblent les [19 captures de la plateforme](rapport_captures). Les pages 21 et 22 regroupent les [5 captures Docker](installation). La page 24 détaille les contributions du trinôme et le plan de formation. Le dépôt est accessible depuis la couverture et la dernière page.

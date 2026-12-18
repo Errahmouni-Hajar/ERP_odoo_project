@@ -1,0 +1,8 @@
+<templates xml:space="preserve">
+    <t t-name="ensiasd_scolarite_ai.NavBar" t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//nav" position="inside">
+            <img src="/ensiasd_scolarite_ai/static/description/ensiasd.png" alt="ENSIASD"
+                 class="align-self-center order-first mx-2 rounded" style="height:clamp(18px,6vw,30px);width:auto;"/>
+        </xpath>
+    </t>
+</templates>

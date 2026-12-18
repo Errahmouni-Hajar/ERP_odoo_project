@@ -1,0 +1,7 @@
+<odoo>
+    <template id="ensiasd_login" inherit_id="web.login_layout">
+        <xpath expr="//img[contains(@t-attf-src,'company_logo')]" position="replace">
+            <img src="/ensiasd_scolarite_ai/static/description/ensiasd.png" alt="ENSIASD" class="rounded" style="max-width:100%;width:220px;"/>
+        </xpath>
+    </template>
+</odoo>

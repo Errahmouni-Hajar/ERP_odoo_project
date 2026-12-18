@@ -48,7 +48,7 @@
         <field name="view_mode">tree,form</field>
     </record>
 
-    <menuitem id="menu_ensiasd_root" name="ENSIASD Scolarité" sequence="10"/>
+    <menuitem id="menu_ensiasd_root" web_icon="ensiasd_scolarite_ai,static/description/icon.png" name="ENSIASD Scolarité" sequence="10"/>
 
     <menuitem id="menu_ensiasd_ai" name="Résumés IA" parent="menu_ensiasd_root" action="action_ensiasd_materials" sequence="10"/>
     <menuitem id="menu_ensiasd_pedagogy" name="Pédagogie" parent="menu_ensiasd_root" sequence="20"/>
