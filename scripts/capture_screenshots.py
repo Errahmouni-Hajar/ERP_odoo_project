@@ -20,7 +20,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "captures"
+OUT = ROOT / "captures_locales"
 sys.path.insert(0, str(ROOT / "scripts"))
 from demo_ai_summary import DEMO_PROF, DEMO_STUDENT, demo_password, Odoo  # noqa: E402
 

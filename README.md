@@ -1,36 +1,43 @@
-# Système de Gestion ERP de l'ENSIASD Taroudant (Odoo 17 + IA)
+<img src="addons/ensiasd_scolarite_ai/static/description/ensiasd.png" width="185" alt="ENSIASD">
 
-[**Lire le rapport final • 25 pages**](docs/Rapport_Projet_ERP_ENSIASD.pdf) · [Captures Odoo](docs/rapport_captures) · [Installation](docs/installation) · [Résultats de la recette](docs/CONFORMITE.md)
+# Gestion de la scolarité sous Odoo 17
 
-Hajar Errahmouni, Youssef Ait Jilali et Youness Elalaoui — Encadrement : Pr. Basma SAAD.
+**Hajar Errahmouni · Youssef Ait Jilali · Youness Elalaoui**<br>
+ENSIASD Taroudant · Filière MGSI · Année universitaire 2026–2027<br>
+Projet de fin de module ERP encadré par **Pr. Basma SAAD**
 
-Le jeu de démonstration réunit 36 étudiants, 10 enseignants, 16 modules et 3 filières (MGSI, SDIA et SICS). Le logo est une création du projet. Les affectations et plannings sont fictifs.
+[**Lire le rapport final (PDF, 25 pages)**](docs/Rapport_Projet_ERP_ENSIASD.pdf) · [Source LaTeX](docs/Rapport_Projet_ERP_ENSIASD.tex) · [Recette fonctionnelle](docs/CONFORMITE.md)
 
-Solution complète pour le projet de fin de module ERP : remplacement des 7 fichiers Excel dispersés par **Odoo 17** avec un module personnalisé de **résumé de cours par IA**.
+## Présentation
 
-## Structure du projet
-- `data/raw/` : 7 fichiers Excel bruts réalistes contenant du bruit volontaire (`scripts/generate_raw_excel.py`).
-- `migration/` : Pipeline ETL de nettoyage + rapport qualité (`clean_and_prepare.py`) et import XML-RPC vers Odoo (`import_to_odoo.py`).
-- `addons/ensiasd_scolarite_ai/` : Module Odoo 17 personnalisé (modèles académiques, sécurité RBAC Admin/Professeur/Étudiant, intégration `contacts`/`hr`/`calendar`/`mail`, et résumé IA Gemini/OpenAI/TextRank local).
-- `docker-compose.yml` & `config/odoo.conf` : Déploiement Odoo 17 (`odoo:17.0-20260817`) + PostgreSQL 15 (`postgres:15-alpine`).
-- `data/courses/` : 3 supports de cours utilisés pour la recette et l'évaluation du résumé IA.
-- `scripts/demo_ai_summary.py` : recette IA de bout en bout (comptes Prof/Étudiant de démo, dépôt, résumé, publication, contrôle des droits) → `docs/evaluation_resumes_ia.json`.
-- `scripts/capture_screenshots.py` : captures d'écran Odoo (Selenium + Edge headless) → `docs/captures/`.
-- `tests/test_project.py` : Suite de tests automatisés.
-- `docs/Rapport_Projet_ERP_ENSIASD.pdf` : Rapport complet du projet (source LaTeX dans `docs/Rapport_Projet_ERP_ENSIASD.tex`).
+Le projet centralise dans Odoo les inscriptions, les emplois du temps, les évaluations et les notes issus de sept classeurs Excel. Un enseignant peut déposer un support de cours, générer un résumé avec TextRank, le relire et le publier pour les étudiants concernés.
 
-## Validation et captures
+Le jeu de démonstration comprend 36 étudiants, 10 professeurs et 16 modules répartis entre MGSI, SDIA et SICS. Les affectations et les plannings sont fictifs.
 
-Voir [la grille de conformité et la recette](docs/CONFORMITE.md) pour la mise à niveau, les résultats et les écrans documentés.
-Les captures et rapports historiques ne reflètent pas cette révision. Le scénario de démo utilise trois enseignants et un étudiant.
+## Contributions du trinôme
 
-## Commandes rapides
+| Membre | Responsabilités |
+|---|---|
+| Hajar Errahmouni | Analyse des besoins, modélisation relationnelle, pilotage de la migration des sept classeurs et contrôle de cohérence des données |
+| Youssef Ait Jilali | Déploiement Docker, intégration des applications Odoo, conception des vues et gestion des droits |
+| Youness Elalaoui | Client XML-RPC, résumé automatique, tests unitaires, formation et mise en forme du rapport |
+
+## Examiner les résultats
+
+- [Bilan de migration](data/cleaned/quality_report.md) et [journal des corrections](data/cleaned/corrected_rows.csv)
+- [Évaluation des résumés et contrôle des droits](docs/evaluation_resumes_ia.json)
+- [19 captures Odoo](docs/rapport_captures) et [5 captures de déploiement](docs/installation)
+- [Module de scolarité](addons/ensiasd_scolarite_ai) et [tests](tests)
+
+## Installation locale sous Windows
+
+Cloner le [dépôt du projet](https://github.com/Errahmouni-Hajar/ERP_odoo_project), ouvrir PowerShell à sa racine et démarrer Docker Desktop. Les commandes suivantes sont prévues pour une base de démonstration neuve. Les sept classeurs sont déjà fournis. Pour mettre à jour une base existante, consulter la [procédure de mise à niveau](docs/CONFORMITE.md).
 
 ```powershell
 python -m pip install -r requirements.txt
 
-# 1. Générer les 7 fichiers Excel bruités
-python scripts\generate_raw_excel.py
+# 1. Facultatif — régénérer les sept classeurs de démonstration
+# python scripts\generate_raw_excel.py
 
 # 2. Nettoyer les données et générer le rapport de contrôle qualité
 python migration\clean_and_prepare.py
@@ -58,7 +65,7 @@ Get-Content -Raw -Encoding utf8 tests/recette_odoo.py | docker compose exec -T o
 
 ## Reproduire le PDF
 
-Les 19 captures de la plateforme et les 5 captures Windows sont incluses. Depuis la racine du dépôt, lancer `tectonic docs/Rapport_Projet_ERP_ENSIASD.tex` ou compiler cette [source LaTeX](docs/Rapport_Projet_ERP_ENSIASD.tex) avec XeLaTeX depuis le dossier docs. Les anciens générateurs Python et les autres versions Markdown et LaTeX sont historiques.
+Les 19 captures de la plateforme et les 5 captures Windows sont incluses. Depuis la racine du dépôt, lancer `tectonic docs/Rapport_Projet_ERP_ENSIASD.tex` ou compiler cette [source LaTeX](docs/Rapport_Projet_ERP_ENSIASD.tex) avec XeLaTeX depuis le dossier docs.
 
 ## Utilisation locale
 

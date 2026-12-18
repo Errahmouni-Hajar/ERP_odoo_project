@@ -19,3 +19,5 @@ docs/Rapport_LaTeX_Overleaf.zip
 .env
 .venv/
 .claude/
+
+/captures_locales/
